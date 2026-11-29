@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { requireUser } from '@/lib/auth';
 import { fmtDate } from '@/lib/options';
+import { levelOf } from '@/lib/levels';
 import { houseBoards, LIGHT } from '@/lib/houseBoard';
 import AutoRefresh from '../AutoRefresh';
 
@@ -12,8 +13,10 @@ const clock = (ts) => new Date(ts).toLocaleTimeString('en-CA', { hour: '2-digit'
 
 export default async function HouseBoard({ params }) {
   const { id } = await params;
-  const { supabase } = await requireUser(['admin', 'manager', 'staff']);
-  const { today, boards } = await houseBoards(supabase, [id]);
+  const { supabase, profile } = await requireUser(['admin', 'manager', 'staff']);
+  let allowed = profile.role === 'admin' || levelOf(profile) >= 3 || profile.home_id === id;
+  if (!allowed) { const { data: mh } = await supabase.from('manager_homes').select('home_id').eq('profile_id', profile.id).eq('home_id', id); allowed = !!mh?.length; }
+  const { today, boards } = allowed ? await houseBoards(supabase, [id]) : { today: '', boards: [] };
   const b = boards[0];
   if (!b) return <main><p className="small"><Link href="/board">← All houses</Link></p><p>House not found, or you cannot see it.</p></main>;
   return (
