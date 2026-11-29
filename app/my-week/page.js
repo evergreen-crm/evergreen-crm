@@ -58,7 +58,8 @@ export default async function MyWeek({ searchParams }) {
           {me.overdue.length > 0 && (
             <section className="card" style={{ borderLeft: '4px solid #b3261e' }}>
               <h2>🔴 Overdue – do these first</h2>
-              <ul style={{ paddingLeft: 18 }}>{me.overdue.map((t) => <Due key={t.key} t={t} today={today} />)}</ul>
+              <ul style={{ paddingLeft: 18 }}>{me.overdue.slice(0, 12).map((t) => <Due key={t.key} t={t} today={today} />)}</ul>
+              {me.overdue.length > 12 && <p className="small"><Link href="/todo">…and {me.overdue.length - 12} more on My to-do →</Link></p>}
               <p className="small muted">Overdue duties go to your supervisor automatically. Finishing them keeps your Impact Score up.</p>
             </section>
           )}
