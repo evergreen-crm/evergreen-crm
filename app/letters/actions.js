@@ -11,7 +11,7 @@ import { addDaysISO, todayISO } from '@/lib/options';
 import { personLabel } from '@/lib/levels';
 
 // The person to contact to confirm a letter: whoever makes it.
-const contactOf = (p) => ({ contactName: p?.full_name ?? null, contactTitle: p ? personLabel(p) : null, contactEmail: p?.email ?? null });
+const contactOf = (p, u) => ({ contactName: p?.full_name ?? null, contactTitle: p ? personLabel(p) : null, contactEmail: p?.email ?? u?.email ?? null });
 
 const go = (path, msg, bad) => redirect(`${path}${path.includes('?') ? '&' : '?'}${bad ? 'error' : 'ok'}=${encodeURIComponent(msg)}`);
 const t = (fd, k, n = 300) => { const v = String(fd.get(k) ?? '').trim(); return v ? v.slice(0, n) : null; };
@@ -31,7 +31,7 @@ export async function createLetter(fd) {
   const kind = t(fd, 'kind', 40);
   if (!person || !LETTER_KINDS[kind]) go('/letters', 'Choose a person and a letter.', true);
   if (person === user.id) go('/letters', 'You cannot write a letter to yourself. Ask HR or your manager.', true);
-  const details = { ...detailsFrom(fd), ...contactOf(profile) };
+  const details = { ...detailsFrom(fd), ...contactOf(profile, user) };
   const ctx = await letterContext(supabase, person, details);
   if (!ctx.person) go('/letters', 'That person was not found, or you cannot see their record.', true);
   const { title, body } = draftLetter(kind, ctx, details);
@@ -43,11 +43,11 @@ export async function createLetter(fd) {
 
 // A staff member's request (Requested) becomes a draft with the standard text.
 export async function startFromRequest(fd) {
-  const { supabase, profile } = await requireUser(['admin', 'manager', 'staff']);
+  const { supabase, user, profile } = await requireUser(['admin', 'manager', 'staff']);
   const id = t(fd, 'id', 40);
   const { data: l } = await supabase.from('staff_letters').select('*').eq('id', id).maybeSingle();
   if (!l) go('/letters', 'Letter not found.', true);
-  const details = { ...(l.details ?? {}), ...contactOf(profile) };
+  const details = { ...(l.details ?? {}), ...contactOf(profile, user) };
   const ctx = await letterContext(supabase, l.profile_id, details);
   const { title, body } = draftLetter(l.kind, ctx, details);
   const { error } = await supabase.from('staff_letters').update({ title, body, details, status: 'Draft', updated_at: new Date().toISOString() }).eq('id', id);
