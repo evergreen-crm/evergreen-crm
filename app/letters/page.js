@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { requireUser } from '@/lib/auth';
 import { fmtDate } from '@/lib/options';
-import { LETTER_KINDS } from '@/lib/letters';
+import { LETTER_KINDS, PURPOSES } from '@/lib/letters';
 import { createLetter, requestVerification } from './actions';
 import { plainError } from '@/lib/plain';
 import NotReady from '@/app/components/NotReady';
@@ -49,7 +49,11 @@ export default async function Letters({ searchParams }) {
               <div className="row">
                 <label>Reason (pay change / end of employment)<input name="reason" maxLength={300} /></label>
                 <label>Board term (years)<input name="termYears" type="number" min="1" max="10" /></label>
-                <label className="check"><input type="checkbox" name="includePay" /> Show pay on a verification letter</label>
+              </div>
+              <div className="row">
+                <label>Verification letter is for<select name="purpose" defaultValue="general">{Object.entries(PURPOSES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+                <label className="check"><input type="checkbox" name="includeHours" defaultChecked /> Show hours (regular and actual from timesheets)</label>
+                <label className="check"><input type="checkbox" name="includePay" /> Show pay (only with the person’s consent)</label>
               </div>
             </details>
             <button>Make draft</button>
@@ -61,8 +65,14 @@ export default async function Letters({ searchParams }) {
       {!canIssue && (
         <section className="card">
           <h2>📄 Ask for an employment verification letter</h2>
-          <form action={requestVerification} className="row">
-            <label>What is it for? (optional)<input name="note" maxLength={500} placeholder="e.g. apartment rental, bank, school" /></label>
+          <p className="small muted">Available after 3 months of work. It shows your position, start date and status, and – if you agree – your hours (from your timesheets) and pay.</p>
+          <form action={requestVerification}>
+            <div className="row">
+              <label>What is it for?<select name="purpose" defaultValue="general">{Object.entries(PURPOSES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+              <label>Details (optional)<input name="note" maxLength={500} placeholder="e.g. apartment rental at 123 Main St" /></label>
+            </div>
+            <label className="check"><input type="checkbox" name="includeHours" defaultChecked /> I agree to show my hours</label>
+            <label className="check"><input type="checkbox" name="includePay" /> I agree to show my pay</label>
             <button>Send request to HR</button>
           </form>
         </section>
