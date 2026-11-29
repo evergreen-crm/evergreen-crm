@@ -10,6 +10,7 @@ import { canHR } from '@/lib/levels';
 import { sendEmail, emailReady } from '@/lib/email';
 import { offerHtml, offerLines } from '@/lib/offerLetter';
 import { savePaperworkPdf } from '@/lib/paperworkPdf';
+import { CHARTER_OF } from '@/lib/letters';
 
 const text = (fd, k) => { const v = fd.get(k); return typeof v === 'string' && v.trim() !== '' ? v.trim() : null; };
 const go = (path, msg, bad) => redirect(`${path}${path.includes('?') ? '&' : '?'}${bad ? 'error' : 'ok'}=${encodeURIComponent(msg)}`);
@@ -28,6 +29,16 @@ export async function createOffer(fd) {
     respond_by: text(fd, 'respond_by'), extra_terms: text(fd, 'extra_terms'), created_by: user.id,
   };
   if (!row.position) go(back, 'Enter the position.', true);
+  // Schedule 3: the role charter for this position (current version in the Policy Library).
+  try {
+    const { data: pr } = await supabase.from('pay_rates').select('position_key').eq('position', row.position).maybeSingle();
+    const code = CHARTER_OF[pr?.position_key];
+    if (code) {
+      const { data: pol } = await supabase.from('policies').select('id, title, current_version_id').eq('code', code).maybeSingle();
+      const { data: v } = pol?.current_version_id ? await supabase.from('policy_versions').select('version_label').eq('id', pol.current_version_id).maybeSingle() : { data: null };
+      if (pol) row.charter = { code, title: pol.title, version: v?.version_label ?? null, policy_id: pol.id };
+    }
+  } catch { /* no charter: the offer has Schedules 1 and 2 only */ }
   const { data, error } = await supabase.from('offer_letters').insert(row).select('id').single();
   if (error) go(back, error.message, true);
   if (fd.get('send_now') === '1') {
