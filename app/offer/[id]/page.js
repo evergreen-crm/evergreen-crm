@@ -38,6 +38,7 @@ export default async function OfferPage({ params, searchParams }) {
       <div className="title-row no-print">
         <h1>Offer letter <span className={`badge ${BADGE[o.status]}`}>{plainStatus(o.status)}</span></h1>
         <PrintButton label="Print / Save as PDF" />
+        {o.charter?.policy_id && <a className="button secondary no-print" href={`/policies/${o.charter.policy_id}`} style={{ marginLeft: 8 }}>📄 Schedule 3: Role charter</a>}
       </div>
       {sp?.ok && <p className="message ok no-print">{sp.ok}</p>}
       {sp?.error && <p className="message no-print">{plainError(sp.error)}</p>}
