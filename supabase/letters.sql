@@ -59,3 +59,28 @@ drop trigger if exists audit_staff_letters on staff_letters;
 create trigger audit_staff_letters after insert or update or delete on staff_letters for each row execute function write_audit();
 
 select 'staff_letters ready' as result;
+
+-- Nov 29 2026 (Melvin): staff can ask for an employment letter once they have worked 3 months. They choose what it
+-- is for (general / bank, mortgage or rental / immigration) and whether their pay and hours may be shown.
+drop function if exists request_verification_letter(text);
+create or replace function request_verification_letter(note text, purpose text default 'general', include_pay boolean default false, include_hours boolean default true)
+returns uuid language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid(); nid uuid; hired date;
+begin
+  if me is null then raise exception 'Please sign in.'; end if;
+  select hire_date into hired from staff_details where profile_id = me;
+  if hired is not null and hired > (current_date - interval '3 months')::date then
+    raise exception 'Employment letters are available after 3 months of work – from %.', to_char(hired + interval '3 months', 'FMMonth FMDD, YYYY');
+  end if;
+  if exists (select 1 from staff_letters where profile_id = me and kind = 'verification' and status in ('Requested', 'Draft')) then
+    raise exception 'You already have a request open. HR will send it soon.';
+  end if;
+  insert into staff_letters (profile_id, kind, title, status, requested_note, created_by, details)
+  values (me, 'verification', 'Employment verification letter', 'Requested', left(nullif(trim(note), ''), 500), me,
+          jsonb_build_object('purpose', case when purpose in ('general', 'bank', 'immigration') then purpose else 'general' end,
+                             'includePay', coalesce(include_pay, false), 'includeHours', coalesce(include_hours, true)))
+  returning id into nid;
+  return nid;
+end $$;
+revoke execute on function request_verification_letter(text, text, boolean, boolean) from public, anon;
+grant execute on function request_verification_letter(text, text, boolean, boolean) to authenticated;

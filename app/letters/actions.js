@@ -8,6 +8,10 @@ import { requireUser } from '@/lib/auth';
 import { LETTER_KINDS, letterContext, draftLetter, buildLetterPdf } from '@/lib/letters';
 import { sendForSignature } from '@/app/sign/actions';
 import { addDaysISO, todayISO } from '@/lib/options';
+import { personLabel } from '@/lib/levels';
+
+// The person to contact to confirm a letter: whoever makes it.
+const contactOf = (p) => ({ contactName: p?.full_name ?? null, contactTitle: p ? personLabel(p) : null, contactEmail: p?.email ?? null });
 
 const go = (path, msg, bad) => redirect(`${path}${path.includes('?') ? '&' : '?'}${bad ? 'error' : 'ok'}=${encodeURIComponent(msg)}`);
 const t = (fd, k, n = 300) => { const v = String(fd.get(k) ?? '').trim(); return v ? v.slice(0, n) : null; };
@@ -17,16 +21,17 @@ function detailsFrom(fd) {
   return Object.fromEntries(Object.entries({
     effective: dateOk(t(fd, 'effective')), newPosition: t(fd, 'newPosition', 120), payText: t(fd, 'payText', 200), reason: t(fd, 'reason', 300),
     reportsTo: t(fd, 'reportsTo', 160), termYears: t(fd, 'termYears', 4), includePay: fd.get('includePay') === 'on' || undefined,
+    includeHours: fd.get('includeHours') === 'on' || undefined, purpose: ['general', 'bank', 'immigration'].includes(t(fd, 'purpose')) ? t(fd, 'purpose') : undefined,
   }).filter(([, v]) => v != null && v !== undefined));
 }
 
 export async function createLetter(fd) {
-  const { supabase, user } = await requireUser(['admin', 'manager', 'staff']);
+  const { supabase, user, profile } = await requireUser(['admin', 'manager', 'staff']);
   const person = t(fd, 'profile_id', 40);
   const kind = t(fd, 'kind', 40);
   if (!person || !LETTER_KINDS[kind]) go('/letters', 'Choose a person and a letter.', true);
   if (person === user.id) go('/letters', 'You cannot write a letter to yourself. Ask HR or your manager.', true);
-  const details = detailsFrom(fd);
+  const details = { ...detailsFrom(fd), ...contactOf(profile) };
   const ctx = await letterContext(supabase, person, details);
   if (!ctx.person) go('/letters', 'That person was not found, or you cannot see their record.', true);
   const { title, body } = draftLetter(kind, ctx, details);
@@ -38,13 +43,14 @@ export async function createLetter(fd) {
 
 // A staff member's request (Requested) becomes a draft with the standard text.
 export async function startFromRequest(fd) {
-  const { supabase } = await requireUser(['admin', 'manager', 'staff']);
+  const { supabase, profile } = await requireUser(['admin', 'manager', 'staff']);
   const id = t(fd, 'id', 40);
   const { data: l } = await supabase.from('staff_letters').select('*').eq('id', id).maybeSingle();
   if (!l) go('/letters', 'Letter not found.', true);
-  const ctx = await letterContext(supabase, l.profile_id, l.details ?? {});
-  const { title, body } = draftLetter(l.kind, ctx, l.details ?? {});
-  const { error } = await supabase.from('staff_letters').update({ title, body, status: 'Draft', updated_at: new Date().toISOString() }).eq('id', id);
+  const details = { ...(l.details ?? {}), ...contactOf(profile) };
+  const ctx = await letterContext(supabase, l.profile_id, details);
+  const { title, body } = draftLetter(l.kind, ctx, details);
+  const { error } = await supabase.from('staff_letters').update({ title, body, details, status: 'Draft', updated_at: new Date().toISOString() }).eq('id', id);
   if (error) go(`/letters/${id}`, error.message, true);
   go(`/letters/${id}`, 'Draft made. Check it, then issue it.');
 }
@@ -100,7 +106,9 @@ export async function sendLetter(fd) {
 
 export async function requestVerification(fd) {
   const { supabase } = await requireUser(['admin', 'manager', 'staff']);
-  const { error } = await supabase.rpc('request_verification_letter', { note: t(fd, 'note', 500) });
+  const { error } = await supabase.rpc('request_verification_letter', { note: t(fd, 'note', 500),
+    purpose: ['general', 'bank', 'immigration'].includes(t(fd, 'purpose')) ? t(fd, 'purpose') : 'general',
+    include_pay: fd.get('includePay') === 'on', include_hours: fd.get('includeHours') === 'on' });
   if (error) go('/letters', error.message, true);
   revalidatePath('/letters');
   go('/letters', 'Request sent to HR. You will see your letter here when it is ready.');
