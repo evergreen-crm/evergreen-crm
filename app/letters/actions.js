@@ -8,10 +8,10 @@ import { requireUser } from '@/lib/auth';
 import { LETTER_KINDS, letterContext, draftLetter, buildLetterPdf } from '@/lib/letters';
 import { sendForSignature } from '@/app/sign/actions';
 import { addDaysISO, todayISO } from '@/lib/options';
-import { personLabel } from '@/lib/levels';
 
 // The person to contact to confirm a letter: whoever makes it.
-const contactOf = (p, u) => ({ contactName: p?.full_name ?? null, contactTitle: p ? personLabel(p) : null, contactEmail: p?.email ?? u?.email ?? null });
+// Letters are signed and answered by the HR team, not a named person (Melvin, Nov 29 2026).
+const contactOf = () => ({});
 
 const go = (path, msg, bad) => redirect(`${path}${path.includes('?') ? '&' : '?'}${bad ? 'error' : 'ok'}=${encodeURIComponent(msg)}`);
 const t = (fd, k, n = 300) => { const v = String(fd.get(k) ?? '').trim(); return v ? v.slice(0, n) : null; };
