@@ -38,10 +38,10 @@ alter table action_items add column if not exists excused_at timestamptz;
 -- plus a Program Coordinator for lower-level staff in a house they cover. Nobody rates themselves.
 create or replace function can_rate_impact(target uuid) returns boolean
 language sql stable security definer set search_path = public as $$
-  select target <> auth.uid() and (
-       can_set_badge(target)
-    or (app_level() >= 2 and badge_target_level(target) < app_level()
-        and exists (select 1 from profiles t where t.id = target and t.home_id is not null and app_sees_home(t.home_id))));
+  select coalesce(target <> auth.uid() and (
+       coalesce(can_set_badge(target), false)
+    or (coalesce(app_level(), 0) >= 2 and badge_target_level(target) < coalesce(app_level(), 0)
+        and exists (select 1 from profiles t where t.id = target and t.home_id is not null and coalesce(app_sees_home(t.home_id), false)))), false);
 $$;
 grant execute on function can_rate_impact(uuid) to authenticated;
 
@@ -62,7 +62,7 @@ language plpgsql security definer set search_path = public as $$
 declare o uuid;
 begin
   select owner_id into o from action_items where id = item;
-  if o is null or not can_rate_impact(o) then raise exception 'You cannot excuse this item.'; end if;
+  if o is null or not coalesce(can_rate_impact(o), false) then raise exception 'You cannot excuse this item.'; end if;
   if reason is null or length(trim(reason)) < 5 then
     update action_items set excused_reason = null, excused_by = null, excused_at = null where id = item;
   else
