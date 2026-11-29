@@ -12,10 +12,13 @@ const PS_TO_PAY = {
   'Youth Care Worker': 'Child & Youth Care Worker', 'Residential Support Worker (Adults)': 'Community Support Worker I', 'Community Support Worker': 'Community Support Worker I',
   'Relief / Casual Support Worker': 'Community Support Worker I', 'Overnight Awake Support': 'Community Support Worker I', 'House Lead / Coordinator': 'Team Leader',
 };
-function payPosition(pos, list) {
+// Relief and overnight applicants in a youth (MCFD) program are Child & Youth Care Workers, not Community Support Workers.
+const MCFD_GENERIC = ['Relief / Casual Support Worker', 'Overnight Awake Support', 'Youth Worker'];
+function payPosition(pos, list, program) {
   const l = list ?? [];
   if (l.includes(pos)) return pos;
-  return l.includes(PS_TO_PAY[pos]) ? PS_TO_PAY[pos] : '';
+  const to = program === 'MCFD' && (MCFD_GENERIC.includes(pos) || /youth/i.test(pos ?? '')) ? 'Child & Youth Care Worker' : PS_TO_PAY[pos];
+  return l.includes(to) ? to : '';
 }
 
 export default async function AdminPage({ searchParams }) {
@@ -40,7 +43,7 @@ export default async function AdminPage({ searchParams }) {
   const ps = (hiredPs ?? []).find((x) => x.id === fromPs) ?? null;
   const appPre = (hiredApps ?? []).find((a) => a.id === fromApp) ?? null;
   const pre = ps ? { id: ps.id, first_name: ps.first_name, last_name: ps.last_name, email: ps.email, phone: ps.phone ?? ps.application?.applicant?.phone,
-    posting: { title: `pre-screen ${ps.application_no ?? ''}`.trim(), position: payPosition(ps.position, positions) } } : appPre;
+    posting: { title: `pre-screen ${ps.application_no ?? ''}`.trim(), position: payPosition(ps.position, positions, ps.program) } } : appPre;
   const preAddr = ps ? (ps.application?.applicant?.address ?? '') : pre ? [pre.answers?.contact?.address, pre.answers?.contact?.city, pre.answers?.contact?.postal].filter(Boolean).join(', ') : '';
   const extraBy = {};
   for (const m of extraHomes ?? []) (extraBy[m.profile_id] ??= []).push(m.home_id);
