@@ -80,6 +80,7 @@ drop policy if exists voice_moods_read on public.voice_moods;
 create policy voice_moods_read on public.voice_moods for select to authenticated
   using (coalesce(can_manage_workers(resident_id), false) or coalesce(app_level(), 0) >= 4 or app_role() = 'admin');
 revoke all on public.voice_messages, public.voice_replies, public.voice_moods from anon;
+revoke insert, update, delete on public.voice_messages, public.voice_replies, public.voice_moods from authenticated;
 grant select on public.voice_messages, public.voice_replies, public.voice_moods to authenticated;
 
 -- Who gets told: 'pc' → the house's PC (or PM if none); 'outside' → the house's PM and the lowest director level.

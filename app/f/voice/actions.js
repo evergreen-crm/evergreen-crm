@@ -1,6 +1,7 @@
 'use server';
 // 🗣️ My Voice – what a youth or adult can do on their own page (no staff account; link + PIN).
 import { redirect } from 'next/navigation';
+import { getCurrentUser } from '@/lib/auth';
 import { loadVoice, hashPin, checkPin, weakPin, startSession, endSession, hasSession, recordPinTry, KINDS } from '@/lib/voice';
 
 const t = (fd, k, max = 3000) => { const v = fd.get(k); return typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null; };
@@ -11,6 +12,7 @@ async function signedIn(fd) {
   const v = await loadVoice(token);
   if (!v) redirect('/f/voice/invalid');
   if (!(await hasSession(token))) go(token, null, 'Please enter your PIN again.', true);
+  if ((await getCurrentUser()).profile) go(token, null);
   return { ...v, token };
 }
 
@@ -18,6 +20,7 @@ export async function setPin(fd) {
   const token = t(fd, 'token', 60);
   const v = await loadVoice(token);
   if (!v) redirect('/f/voice/invalid');
+  if ((await getCurrentUser()).profile) go(token, null);
   if (v.access.pin_hash) go(token, null, 'You already have a PIN. Enter it below.', true);
   const pin = t(fd, 'pin', 4) ?? '';
   const weak = weakPin(pin);
@@ -32,6 +35,7 @@ export async function enterPin(fd) {
   const token = t(fd, 'token', 60);
   const v = await loadVoice(token);
   if (!v) redirect('/f/voice/invalid');
+  if ((await getCurrentUser()).profile) go(token, null);
   if (v.access.locked_until && new Date(v.access.locked_until) > new Date()) go(token, null, 'Too many tries. Please wait a few minutes, or ask your Program Coordinator to reset your PIN.', true);
   const ok = checkPin(t(fd, 'pin', 4) ?? '', v.access.pin_hash);
   const msg = await recordPinTry(v.admin, v.access, ok);

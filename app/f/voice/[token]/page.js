@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { loadVoice, hasSession, KINDS, MOODS } from '@/lib/voice';
 import { setPin, enterPin, signOut, saveMood, sendMessage } from '../actions';
 import Recorder from './Recorder';
+import { getCurrentUser } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'My Voice · Evergreen', robots: { index: false, follow: false } };
@@ -70,6 +71,19 @@ export default async function MyVoice({ params, searchParams }) {
   const v = await loadVoice(token);
   if (!v) return <Shell><div className="card"><h2>This link isn’t working.</h2><p>Please ask your Program Coordinator for a new My Voice card.</p></div></Shell>;
   const { adult, name } = v;
+
+  // A staff member is signed in on this device (e.g. the house tablet): sign out first, so the resident's page
+  // stays private and the staff portal isn't one tap away.
+  const { profile } = await getCurrentUser();
+  if (profile) {
+    return (
+      <Shell adult={adult}>
+        <h1>🔒 Staff are signed in on this device</h1>
+        <p>To keep {name}’s My Voice private, the staff member signed in here needs to sign out first. Then open My Voice again.</p>
+        <form action="/auth/signout" method="post"><button>Sign out of the staff portal</button></form>
+      </Shell>
+    );
+  }
 
   // First time: choose a PIN.
   if (!v.access.pin_hash) {
