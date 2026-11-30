@@ -94,7 +94,7 @@ export async function sendMessage(fd) {
       ? `Complaint sent privately through My Voice (ref. ${msg.ref}). Read it in My Voice – Program Manager and directors only.`
       : `From My Voice (ref. ${msg.ref}): ${body ?? 'voice note – listen in My Voice'}`;
     const { data: c } = await v.admin.from('complaints').insert({
-      summary: summary.slice(0, 3000), channel: 'My Voice page', from_who: `${v.name} (resident, My Voice)`,
+      summary: summary.slice(0, 3000), channel: 'Client portal', from_who: `${v.name} (resident, My Voice)`,
       resident_id: v.resident.id, home_id: v.resident.home_id, told_can_go_to_funder: false,
     }).select('id').single();
     if (c?.id) await v.admin.from('voice_messages').update({ complaint_id: c.id }).eq('id', msg.id);
