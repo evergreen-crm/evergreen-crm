@@ -61,14 +61,20 @@ async function boardWelcomeEmail(p, certificateNo, pdfId) {
     let to = person.email;
     if (!to) { const { data: au } = await admin.auth.admin.getUserById(p); to = au?.user?.email ?? null; }
     if (!to) return;
-    let attachments;
+    // The certificate goes separately, locked with a password (password in its own email – lib/protectedMail.js).
+    let certBytes = null;
     if (pdfId) {
       const { data: row } = await admin.from('paperwork_pdfs').select('file_path').eq('id', pdfId).maybeSingle();
       const { data: file } = row?.file_path ? await admin.storage.from('staff-files').download(row.file_path) : { data: null };
-      if (file) attachments = [{ filename: `Evergreen-Orientation-Certificate-${certificateNo}.pdf`, content: Buffer.from(await file.arrayBuffer()).toString('base64') }];
+      if (file) certBytes = new Uint8Array(await file.arrayBuffer());
     }
-    const mail = welcomeEmail({ fullName: person.full_name, certificateNo: attachments ? certificateNo : null, href: `${SITE}/orientation/welcome`, isLeader: levelOf(person) >= 3 || (levelOf(person) === 2 && !groupOf(person)) });
-    await sendEmail({ to, ...mail, attachments });
+    const mail = welcomeEmail({ fullName: person.full_name, certificateNo: certBytes ? certificateNo : null, href: `${SITE}/orientation/welcome`, isLeader: levelOf(person) >= 3 || (levelOf(person) === 2 && !groupOf(person)) });
+    await sendEmail({ to, ...mail });
+    if (certBytes) {
+      const { sendProtectedFiles } = await import('@/lib/protectedMail');
+      await sendProtectedFiles({ to, name: person.full_name, kind: 'orientation_certificate', sourceId: pdfId,
+        intro: `your Evergreen New Staff Orientation certificate (no. ${certificateNo})`, files: [{ bytes: certBytes }] });
+    }
   } catch {}
 }
 
