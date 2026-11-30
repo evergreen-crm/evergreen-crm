@@ -1140,3 +1140,27 @@ button.danger-soft { background: #b3261e; color: #fff; }
 .findbox-how a.button { display: inline-block; padding: 8px 14px; background: var(--green); color: #fff; border-radius: 8px; font-weight: 600; }
 .findbox-how a.button:hover { background: var(--green-dark); }
 .findbox-none { padding: 10px; }
+
+/* 🗣️ My Voice (youth / adult page) */
+.mv h1 { font-size: 1.6rem; }
+.mv-moods { display: flex; gap: 10px; flex-wrap: wrap; }
+.mv-mood { flex: 1 1 90px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 8px; font-size: 1rem; background: #f3f6f4; color: #1d2420; border: 2px solid transparent; border-radius: 12px; }
+.mv-mood span { font-size: 2.4rem; line-height: 1; }
+.mv-mood.on { border-color: #2E5E4E; background: #e3efe9; }
+.mv-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 16px 0; }
+.mv-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 110px; padding: 14px; text-align: center; font-weight: 700; font-size: 1.05rem; color: #1d2420; background: #fff; border: 2px solid #d5e2db; border-radius: 14px; text-decoration: none; }
+.mv-tile span { font-size: 2.2rem; }
+.mv-tile.mv-red { border-color: #c0392b; background: #fdecea; color: #8e1b10; }
+.mv-sos { background: #c0392b; font-size: 1.15rem; padding: 14px 22px; margin-top: 10px; }
+.mv-help ul { padding-left: 18px; margin: 0; } .mv-help li { margin: 6px 0; }
+.mv-choices { border: 0; padding: 0; margin: 10px 0; } .mv-choices legend { font-weight: 700; margin-bottom: 6px; }
+.mv-choice { display: block; padding: 10px 12px; margin: 6px 0; border: 1px solid #d5e2db; border-radius: 10px; font-weight: 400; }
+.mv-pin input { font-size: 1.6rem; letter-spacing: 8px; max-width: 160px; }
+.mv-rec { margin: 10px 0; } .mv-rec audio { vertical-align: middle; max-width: 100%; }
+.mv-reply { background: #e3efe9; border-radius: 10px; padding: 10px 12px; margin-top: 8px; }
+.mv-rights li { margin: 6px 0; }
+.mv-easy { font-size: 1.15rem; } .mv-easy-list { list-style: none; padding: 0; }
+.mv-easy-list li { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid #e5ece8; font-size: 1.2rem; }
+.mv-easy-list li span { font-size: 2rem; }
+.mv-card { display: flex; gap: 16px; align-items: center; border: 2px dashed #2E5E4E; border-radius: 14px; padding: 14px; max-width: 560px; }
+@media print { .mv-card { break-inside: avoid; } }
