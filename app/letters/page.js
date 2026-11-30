@@ -2,7 +2,7 @@
 // make, edit and send them for e-signature; staff see their own letters and can ask for an employment letter.
 import Link from 'next/link';
 import { requireUser } from '@/lib/auth';
-import { fmtDate } from '@/lib/options';
+import { fmtDate, todayISO } from '@/lib/options';
 import { LETTER_KINDS, PURPOSES } from '@/lib/letters';
 import { createLetter, requestVerification } from './actions';
 import { plainError } from '@/lib/plain';
@@ -21,6 +21,12 @@ export default async function Letters({ searchParams }) {
     canIssue ? supabase.from('pay_rates').select('position').eq('active', true).order('sort') : Promise.resolve({ data: [] }),
   ]);
   const list = (letters ?? []).filter((l) => canIssue || l.profile_id === user.id);
+  // Staff can ask for an employment letter after 3 months of work (Melvin, Nov 29 2026).
+  let eligibleFrom = null;
+  if (!canIssue) {
+    const { data: me } = await supabase.from('staff_details').select('hire_date').eq('profile_id', user.id).maybeSingle();
+    if (me?.hire_date) { const d = new Date(`${me.hire_date}T12:00:00Z`); d.setUTCMonth(d.getUTCMonth() + 3); const iso = d.toISOString().slice(0, 10); if (iso > todayISO()) eligibleFrom = iso; }
+  }
   const order = { Requested: 0, Draft: 1, Sent: 2, Issued: 3, Cancelled: 4 };
   list.sort((a, b) => order[a.status] - order[b.status] || b.created_at.localeCompare(a.created_at));
   return (
@@ -66,6 +72,7 @@ export default async function Letters({ searchParams }) {
         <section className="card">
           <h2>📄 Ask for an employment verification letter</h2>
           <p className="small muted">Available after 3 months of work. It shows your position, start date and status, and – if you agree – your hours (from your timesheets) and pay.</p>
+          {eligibleFrom ? <p>⏳ You can ask for an employment letter from <strong>{fmtDate(eligibleFrom)}</strong> (3 months after your start date).</p> : (
           <form action={requestVerification}>
             <div className="row">
               <label>What is it for?<select name="purpose" defaultValue="general">{Object.entries(PURPOSES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
@@ -74,7 +81,7 @@ export default async function Letters({ searchParams }) {
             <label className="check"><input type="checkbox" name="includeHours" defaultChecked /> I agree to show my hours</label>
             <label className="check"><input type="checkbox" name="includePay" /> I agree to show my pay</label>
             <button>Send request to HR</button>
-          </form>
+          </form>)}
         </section>
       )}
 

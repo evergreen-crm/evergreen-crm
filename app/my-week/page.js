@@ -55,6 +55,14 @@ export default async function MyWeek({ searchParams }) {
             </div>
           </section>
 
+          {me.startHere.length > 0 && (
+            <section className="card" style={{ borderLeft: '4px solid #2E5E4E' }}>
+              <h2>⭐ Start here</h2>
+              <ul style={{ paddingLeft: 18 }}>{me.startHere.map((t) => <li key={t.key}>{t.icon} <Link href={t.href}><strong>{t.title}</strong></Link>{t.due ? <span className="muted small"> – by {fmtDate(t.due)}</span> : null}</li>)}</ul>
+              <p className="small muted">Sign your offer letter first. Your onboarding, training and policies are listed below and on My to-do.</p>
+            </section>
+          )}
+
           {me.overdue.length > 0 && (
             <section className="card" style={{ borderLeft: '4px solid #b3261e' }}>
               <h2>🔴 Overdue – do these first</h2>

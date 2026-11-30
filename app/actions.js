@@ -226,6 +226,27 @@ export async function inviteUser(formData) {
     }
   }
 
+  // 8. Hired directly, without a pre-screening file (dry run, Nov 29 2026): start the same onboarding checklist,
+  //    training plan, 6-day orientation and probation reviews, once – only for a new hire with a position and start date.
+  const directHire = text(formData, 'hire_date');
+  if (!fromPs && role !== 'family' && text(formData, 'position') && /^\d{4}-\d{2}-\d{2}$/.test(directHire ?? '')) {
+    const [{ data: hasOnb }, { data: hasProb }, { data: home }] = await Promise.all([
+      admin.from('onboardings').select('profile_id').eq('profile_id', userId).maybeSingle(),
+      admin.from('staff_probation').select('staff_id').eq('staff_id', userId).maybeSingle(),
+      text(formData, 'home_id') ? admin.from('homes').select('program').eq('id', text(formData, 'home_id')).maybeSingle() : Promise.resolve({ data: null }),
+    ]);
+    if (!hasOnb) {
+      const { createOnboarding } = await import('@/lib/onboardingStart');
+      const program = ['MCFD', 'CLBC'].includes(home?.program) ? home.program : 'Both';
+      const onb = await createOnboarding(admin, { profileId: userId, hire: directHire, program, sentBy: me.id });
+      offerNote += onb.error ? ` Onboarding could not be started (${onb.error}).` : ' Onboarding checklist, training plan and 6-day orientation started.';
+    }
+    if (!hasProb) {
+      const { error: pe } = await admin.from('staff_probation').insert({ staff_id: userId, hire_date: directHire, position: text(formData, 'position') });
+      if (!pe) offerNote += ' Probation reviews booked.';
+    }
+  }
+
   revalidatePath('/admin');
   revalidatePath('/hr');
   redirect('/admin?ok=' + encodeURIComponent(`${fullName} can now sign in with a code.${offerNote}`));
