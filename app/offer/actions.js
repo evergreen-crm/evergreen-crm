@@ -8,7 +8,7 @@ import { headers } from 'next/headers';
 import { requireUser } from '@/lib/auth';
 import { canHR } from '@/lib/levels';
 import { sendEmail, emailReady } from '@/lib/email';
-import { offerHtml, offerLines } from '@/lib/offerLetter';
+import { offerLines } from '@/lib/offerLetter';
 import { savePaperworkPdf } from '@/lib/paperworkPdf';
 import { CHARTER_OF } from '@/lib/letters';
 
@@ -111,20 +111,25 @@ export async function declineOffer(fd) {
   go(`/offer/${id}`, 'You declined the offer. HR has been told.');
 }
 
-// Email a copy of the letter to the person's own email address (or another address they type).
+// Email the person a reminder link to their offer (Nov 30, 2026). The letter itself (with pay) is never put in an
+// email, and it only goes to the person's own confirmed sign-in email, never a typed address.
 export async function emailOffer(fd) {
   const { supabase } = await requireUser(['admin', 'manager', 'staff']);
   const id = text(fd, 'id');
-  const to = text(fd, 'to');
-  if (!to || !EMAIL_RE.test(to)) go(`/offer/${id}`, 'Enter a valid email address.', true);
   if (!emailReady()) go(`/offer/${id}`, 'Email sending isn’t set up yet (RESEND_API_KEY in Vercel). Use “Print / Save as PDF” instead.', true);
-  const { data: o } = await supabase.from('offer_letters').select('*, profiles!offer_letters_profile_id_fkey(full_name)').eq('id', id).maybeSingle();
+  const { data: o } = await supabase.from('offer_letters').select('id, position, status, profiles!offer_letters_profile_id_fkey(full_name, email)').eq('id', id).maybeSingle();
   if (!o) go(`/offer/${id}`, 'Offer not found.', true);
+  const to = o.profiles?.email;
+  if (!to || !EMAIL_RE.test(to)) go(`/offer/${id}`, 'This person has no confirmed email on file.', true);
   const origin = await siteOrigin();
-  const html = `<p>Hello,</p><p>Here is a copy of ${o.status === 'Accepted' ? 'the signed' : 'the'} Evergreen Community Care offer letter for ${o.profiles?.full_name ?? 'you'}. The original is saved in the portal: <a href="${origin}/offer/${id}">${origin}/offer/${id}</a></p><hr>` + offerHtml(o, { personName: o.profiles?.full_name ?? '', forEmail: true, logoUrl: `${origin}/logo.png` });
-  const res = await sendEmail({ to, subject: `Evergreen offer letter — ${o.position}${o.status === 'Accepted' ? ' (signed)' : ''}`, html });
+  const name = String(o.profiles?.full_name ?? '').replace(/[<>&"]/g, '');
+  const res = await sendEmail({
+    to, subject: 'Your Evergreen offer letter',
+    html: `<p>Hello ${name},</p><p>Your Evergreen Community Care offer letter${o.status === 'Accepted' ? ' (signed)' : ''} is saved in the portal. For your privacy we don’t send the letter by email.</p><p><a href="${origin}/offer/${id}">Sign in to the portal to read it</a> – you can print it or save it as a PDF from there.</p><p style="color:#6a736d;font-size:12px">Evergreen Community Care Inc. · Supporting Growth. Building Futures.</p>`,
+    text: `Hello ${name},\n\nYour Evergreen Community Care offer letter is saved in the portal. For your privacy we don't send the letter by email.\n\nSign in to read it: ${origin}/offer/${id}\n\nEvergreen Community Care`,
+  });
   if (res.error) go(`/offer/${id}`, res.error, true);
-  go(`/offer/${id}`, `A copy was emailed to ${to}.`);
+  go(`/offer/${id}`, `A link to the letter was emailed to ${to}.`);
 }
 
 async function siteOrigin() {

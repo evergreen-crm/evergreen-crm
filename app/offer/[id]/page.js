@@ -29,7 +29,6 @@ export default async function OfferPage({ params, searchParams }) {
     fileUrl = data?.signedUrl ?? null;
   }
   const name = o.profiles?.full_name ?? '';
-  const myEmail = o.profiles?.email;
   const { data: onb } = mine ? await supabase.from('onboardings').select('signature_image').eq('profile_id', user.id).maybeSingle() : { data: null };
 
   return (
@@ -88,12 +87,9 @@ export default async function OfferPage({ params, searchParams }) {
       {(mine || hr) && o.status !== 'Draft' && (
         <form action={emailOffer} className="card no-print">
           <input type="hidden" name="id" value={o.id} />
-          <h2 style={{ marginTop: 0 }}>📧 Email a copy</h2>
-          <p className="small muted">Send this letter to your own email address. The signed original always stays saved here in the portal.</p>
-          <div className="row" style={{ alignItems: 'flex-end', gap: 8 }}>
-            <label>Email address<input type="email" name="to" required defaultValue={myEmail ?? ''} placeholder="you@example.com" /></label>
-            <button className="secondary">Send copy</button>
-          </div>
+          <h2 style={{ marginTop: 0 }}>📧 Email me a link</h2>
+          <p className="small muted">For privacy, the letter itself is never sent by email. We email a link to {o.profiles?.email ? <strong>{o.profiles.email}</strong> : 'the person’s confirmed email'}, and it opens here after signing in. To keep a copy, use Print / Save as PDF.</p>
+          <button className="secondary">Send link</button>
           {!emailReady() && <p className="small bad-text">Email isn’t switched on yet — use Print / Save as PDF for now.</p>}
         </form>
       )}
