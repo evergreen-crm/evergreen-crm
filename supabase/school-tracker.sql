@@ -59,8 +59,10 @@ create trigger school_set_home before insert or update on public.school_days for
 drop policy if exists resident_school_read on public.resident_school;
 create policy resident_school_read on public.resident_school for select to authenticated using (app_scope_home('ind', home_id));
 drop policy if exists resident_school_write on public.resident_school;
+-- The house's PC (level 2, not HR/Payroll) and managers edit school details; frontline staff record days only.
 create policy resident_school_write on public.resident_school for all to authenticated
-  using (ind_manage(home_id) or app_role() = 'admin') with check (ind_manage(resident_home(resident_id)) or app_role() = 'admin');
+  using (ind_manage(home_id) or app_role() = 'admin' or (ind_write(home_id) and coalesce(app_level(), 0) >= 2 and app_group() is null))
+  with check (ind_manage(resident_home(resident_id)) or app_role() = 'admin' or (ind_write(resident_home(resident_id)) and coalesce(app_level(), 0) >= 2 and app_group() is null));
 
 drop policy if exists school_days_read on public.school_days;
 create policy school_days_read on public.school_days for select to authenticated using (app_scope_home('ind', home_id));
