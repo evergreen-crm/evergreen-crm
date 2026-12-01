@@ -13,6 +13,7 @@ const go = (id, msg, bad) => redirect(`/hr/${id}/employment?${bad ? 'error' : 'o
 function offerMessage(res, mailed) {
   const s = res?.status;
   if (s === 'sent') return `Saved. The offer letter was written and sent to them to sign${mailed ? ', with an email link' : ' (they will see it in their portal alerts)'}.`;
+  if (s === 'ready_for_hr') return 'Saved. The offer letter is written and waiting for HR to check and send it (HR has been told).';
   if (s === 'waiting_rate') return 'Saved. The offer letter is ready, but this position has no pay rate yet. The Executive Director, CSO, CEO and Administrator were told; it is sent automatically when the rate is set.';
   if (s === 'unchanged') return res.offer_status === 'Accepted' ? 'Saved. Their signed offer letter already has these terms.' : 'Saved. Their offer letter already has these terms.';
   if (res?.why === 'manual') return 'Saved. An offer letter written by hand is already open for them, so no automatic letter was made.';

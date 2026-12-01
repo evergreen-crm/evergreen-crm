@@ -6,7 +6,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { headers } from 'next/headers';
 import { requireUser } from '@/lib/auth';
-import { canHR } from '@/lib/levels';
+import { isHRSender } from '@/lib/levels';
 import { sendEmail, emailReady } from '@/lib/email';
 import { offerLines } from '@/lib/offerLetter';
 import { savePaperworkPdf } from '@/lib/paperworkPdf';
@@ -20,7 +20,7 @@ export async function createOffer(fd) {
   const { supabase, user, profile } = await requireUser(['admin', 'manager', 'staff']);
   const pid = text(fd, 'profile_id');
   const back = `/hr/${pid}`;
-  if (!canHR(profile)) go(back, 'Only HR or a Program Manager and above can create offer letters.', true);
+  if (!isHRSender(profile)) go(back, 'Only HR can create offer letters.', true);
   const wage = text(fd, 'wage');
   const row = {
     profile_id: pid, position: text(fd, 'position'), program: text(fd, 'program'), employment_type: text(fd, 'employment_type'),
@@ -55,7 +55,7 @@ export async function createOffer(fd) {
 // Called after HR uploads their own offer letter file to staff-files/<person>/.
 export async function attachOfferFile({ id, path, name }) {
   const { supabase, profile } = await requireUser(['admin', 'manager', 'staff']);
-  if (!canHR(profile)) return { error: 'HR or Program Manager and above only.' };
+  if (!isHRSender(profile)) return { error: 'Only HR can change offer letters.' };
   const { data, error } = await supabase.from('offer_letters').update({ file_path: path, file_name: name }).eq('id', id).eq('status', 'Draft').select('id');
   if (error || !data?.length) return { error: error?.message ?? 'Only a draft offer can have its file changed.' };
   revalidatePath(`/offer/${id}`);
@@ -69,13 +69,13 @@ export async function sendOffer(fd) {
   if (error) go(`/offer/${id}`, error.message, true);
   const mailed = await notifyByEmail(supabase, id);
   revalidatePath(`/offer/${id}`);
-  go(`/offer/${id}`, `Sent — Evergreen’s signature was added automatically.${mailed ? ' An email with the link was sent to them too.' : ' They will see it in their portal notifications.'}`);
+  go(`/offer/${id}`, `Sent – signed “Human Resources Team” for Evergreen.${mailed ? ' An email with the link was sent to them too.' : ' They will see it in their portal notifications.'}`);
 }
 
 export async function withdrawOffer(fd) {
   const { supabase, profile } = await requireUser(['admin', 'manager', 'staff']);
   const id = text(fd, 'id');
-  if (!canHR(profile)) go(`/offer/${id}`, 'Only HR or a Program Manager and above can withdraw an offer.', true);
+  if (!isHRSender(profile)) go(`/offer/${id}`, 'Only HR can withdraw an offer.', true);
   const { data, error } = await supabase.from('offer_letters').update({ status: 'Withdrawn', withdrawn_at: new Date().toISOString() })
     .eq('id', id).in('status', ['Draft', 'Sent']).select('id');
   if (error || !data?.length) go(`/offer/${id}`, error?.message ?? 'This offer can no longer be withdrawn.', true);

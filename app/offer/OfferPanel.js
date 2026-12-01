@@ -7,7 +7,7 @@ import NotReady from '@/app/components/NotReady';
 const STATUS = { Draft: 'warn', Sent: 'warn', Accepted: '', Declined: 'bad', Withdrawn: 'bad' };
 const fmt = (ts) => (ts ? new Date(ts).toLocaleDateString('en-CA', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'Etc/GMT+7' }) : '');
 
-export default async function OfferPanel({ supabase, person, details, canEdit, isSelf }) {
+export default async function OfferPanel({ supabase, person, details, canEdit, isSelf, canSend = canEdit }) {
   const { data: offers, error } = await supabase.from('offer_letters')
     .select('id, status, position, start_date, created_at, issued_at, accepted_at').eq('profile_id', person.id).order('created_at', { ascending: false });
   if (error) return canEdit ? <div className="card" id="offer"><h2>📄 Offer letter</h2><NotReady what="Offer letters" file="offer-letters.sql" card={false} /></div> : null;
@@ -28,7 +28,8 @@ export default async function OfferPanel({ supabase, person, details, canEdit, i
           ))}
         </ul>
       ) : <p className="muted small">No offer letter yet.</p>}
-      {canEdit && !isSelf && (
+      {canEdit && !isSelf && !canSend && <p className="small muted">Offer letters are created and sent by the HR team.</p>}
+      {canSend && !isSelf && (
         <details className="no-print" open={!list.length}>
           <summary><strong>➕ Create an offer letter</strong></summary>
           <p className="muted small">The letter is written automatically from these terms on Evergreen letterhead (conditions, probation, policies and Employment Standards wording included). You can also attach your own letter after creating it. When sent, Evergreen’s signature is added automatically and {person.full_name} signs in the portal; the signed letter is saved here as one document.</p>

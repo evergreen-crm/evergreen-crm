@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireUser } from '@/lib/auth';
-import { canHR } from '@/lib/levels';
+import { isHRSender } from '@/lib/levels';
 import { offerHtml } from '@/lib/offerLetter';
 import { emailReady } from '@/lib/email';
 import PrintButton from '@/app/PrintButton';
@@ -21,7 +21,7 @@ export default async function OfferPage({ params, searchParams }) {
   const { data: o } = await supabase.from('offer_letters').select('*, profiles!offer_letters_profile_id_fkey(full_name, email)').eq('id', id).maybeSingle();
   if (!o) notFound();
   const mine = o.profile_id === user.id;
-  const hr = canHR(profile) && !mine;
+  const hr = isHRSender(profile) && !mine;
   if (mine && o.status === 'Draft') notFound();
   let fileUrl = null;
   if (o.file_path) {
@@ -44,13 +44,16 @@ export default async function OfferPage({ params, searchParams }) {
 
       {hr && o.status === 'Draft' && (
         <section className="card no-print">
-          <p><strong>Draft.</strong> Check the letter below. When you press <strong>Send to sign</strong>, Evergreen’s signature is added automatically with your name, title and the date and time, the terms are locked, and {name} is notified{emailReady() && o.profiles?.email ? ' by portal and email' : ' in the portal'}.</p>
+          <p><strong>{o.ready_for_hr_at ? '✉️ Ready for HR.' : 'Draft.'}</strong> {o.ready_for_hr_at ? 'This offer was written automatically when the job was saved and is waiting for you. ' : ''}Check the letter below. When you press <strong>Send to sign</strong>, it is signed “Human Resources Team” for Evergreen with the date and time, the terms are locked, and {name} is notified{emailReady() && o.profiles?.email ? ' by portal and email' : ' in the portal'}.</p>
           <OfferUpload offerId={o.id} profileId={o.profile_id} fileName={o.file_name} />
           <div className="row" style={{ gap: 8, marginTop: 8 }}>
             <form action={sendOffer}><input type="hidden" name="id" value={o.id} /><button>✍️ Send to sign</button></form>
             <form action={withdrawOffer}><input type="hidden" name="id" value={o.id} /><button className="secondary">Cancel draft</button></form>
           </div>
         </section>
+      )}
+      {!hr && !mine && o.status === 'Draft' && (
+        <p className="card no-print">✉️ This offer letter is {o.ready_for_hr_at ? 'written and waiting for HR' : 'a draft'}. Offer letters are sent by the HR team.</p>
       )}
       {hr && o.status === 'Sent' && (
         <form action={withdrawOffer} className="card no-print">
