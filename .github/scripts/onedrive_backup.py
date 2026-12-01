@@ -22,7 +22,7 @@ TODAY = datetime.now(timezone(timedelta(hours=-7))).strftime('%Y-%m-%d')   # BC 
 
 
 def sql(query, **vars_):
-    args = [PSQL, LIVE, '-At', '-v', 'ON_ERROR_STOP=1']
+    args = [PSQL, LIVE, '-qAt', '-v', 'ON_ERROR_STOP=1']   # -q: no "INSERT 0 1" status lines in the output
     for k, v in vars_.items():
         args += ['-v', f'{k}={v}']
     out = subprocess.run(args + ['-f', '-'], input=query, capture_output=True, text=True)   # stdin, so :'var' is filled in
@@ -83,7 +83,7 @@ class Drive:
 
 
 def main():
-    run_id = sql("insert into public.backup_runs default values returning id")
+    run_id = sql("insert into public.backup_runs default values returning id").splitlines()[0].strip()
     try:
         s = sql("select json_build_object('tenant', tenant_id, 'client', client_id, 'folder', folder, 'connected', connected_at is not null) from public.backup_settings where id = 1")
         s = json.loads(s) if s else {}
