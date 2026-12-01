@@ -104,7 +104,8 @@ async function addOne(admin, mine, me, p, sendOffers) {
       const { emailOfferLink } = await import('@/lib/offerEmail');
       const mailed = await emailOfferLink(offer.id).catch(() => false);
       notes.push(`Offer letter sent${mailed ? ' by email' : ' (in the portal)'}`);
-    } else if (offer?.status === 'waiting_rate') notes.push(`Offer letter waits for a pay rate for “${p.position}”`);
+    } else if (offer?.status === 'ready_for_hr') notes.push('Offer letter written – waiting for HR to send it');
+    else if (offer?.status === 'waiting_rate') notes.push(`Offer letter waits for a pay rate for “${p.position}”`);
   } else if (jobComplete) notes.push('No offer letter (you chose not to send them)');
   res.note = notes.join(' · ');
   return res;

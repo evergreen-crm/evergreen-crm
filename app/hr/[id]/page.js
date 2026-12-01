@@ -1,7 +1,7 @@
 // One staff member's HR record: details, certifications, training.
 import PaperworkList from '@/app/components/PaperworkList';
 import Link from 'next/link';
-import { personLabel, canHR, canPullPolicyFiles } from '@/lib/levels';
+import { personLabel, canHR, canPullPolicyFiles, isHRSender } from '@/lib/levels';
 import { notFound } from 'next/navigation';
 import { requireUser } from '@/lib/auth';
 import ScopeForms from '@/app/forms/ScopeForms';
@@ -104,7 +104,7 @@ export default async function StaffHrPage({ params, searchParams }) {
 
 
       {/* ---------- Digital ID card ---------- */}
-      <OfferPanel supabase={supabase} person={person} details={details} canEdit={canEdit} isSelf={person.id === profile.id} />
+      <OfferPanel supabase={supabase} person={person} details={details} canEdit={canEdit} canSend={isHRSender(profile)} isSelf={person.id === profile.id} />
 
       <div className="card" id="id-card">
         <div className="title-row">

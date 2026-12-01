@@ -189,7 +189,8 @@ export async function inviteUser(formData) {
           const { emailOfferLink } = await import('@/lib/offerEmail');
           const mailed = email ? await emailOfferLink(offer.id) : false;
           offerNote = ` Their offer letter was written and sent to them to sign${mailed ? ', with an email link' : ' (they will see it in the portal)'}.`;
-        } else if (offer?.status === 'waiting_rate') offerNote = ` Their offer letter is ready but “${position}” has no pay rate yet. Set it on Pay rates and the letter is sent automatically.`;
+        } else if (offer?.status === 'ready_for_hr') offerNote = ' Their offer letter is written and waiting for HR to check and send it (HR has been told).';
+        else if (offer?.status === 'waiting_rate') offerNote = ` Their offer letter is ready but “${position}” has no pay rate yet. Set it on Pay rates and the letter is sent automatically.`;
         else offerNote = ' No offer letter was made. Open HR & People → the person → Job to check.';
       }
     } else if (position || type || hireDate) {

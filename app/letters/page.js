@@ -7,13 +7,14 @@ import { LETTER_KINDS, PURPOSES } from '@/lib/letters';
 import { createLetter, requestVerification } from './actions';
 import { plainError } from '@/lib/plain';
 import NotReady from '@/app/components/NotReady';
+import { levelOf, groupOf } from '@/lib/levels';
 
 export const dynamic = 'force-dynamic';
 const STATUS = { Requested: '🙋 Requested', Draft: '📝 Draft', Sent: '✍️ Sent for signature', Issued: '📄 Issued', Cancelled: '✖️ Cancelled' };
 
 export default async function Letters({ searchParams }) {
   const sp = await searchParams;
-  const { supabase, user } = await requireUser(['admin', 'manager', 'staff']);
+  const { supabase, user, profile } = await requireUser(['admin', 'manager', 'staff']);
   const { data: canIssue } = await supabase.rpc('can_issue_letters');
   const [{ data: letters, error }, { data: people }, { data: positions }] = await Promise.all([
     supabase.from('staff_letters').select('id, profile_id, kind, title, status, created_at, sent_at, sign_request_id, person:profile_id(full_name), sign:sign_request_id(status)').order('created_at', { ascending: false }).limit(200),
@@ -35,6 +36,7 @@ export default async function Letters({ searchParams }) {
         <div><h1>Letters</h1><p>{canIssue ? 'Letters to staff, filled in from the staff record. Check and edit, then send for e-signature.' : 'Your letters from Evergreen. You can also ask HR for an employment verification letter.'}</p></div></div>
       {sp.ok && <p className="message ok">{sp.ok}</p>}
       {sp.error && <p className="message">{plainError(sp.error)}</p>}
+      {(canIssue || (levelOf(profile) >= 2 && groupOf(profile) !== 'payroll')) && <p className="card small">📄 <Link href="/letters/employment"><strong>Employment letters for my staff</strong></Link> – make one in a step, signed by the HR Team with the digital seal and a verification code.</p>}
       {error && <NotReady what="Letters" file="letters.sql" card={false} />}
 
       {canIssue && (
