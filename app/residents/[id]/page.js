@@ -25,6 +25,7 @@ import Messages from './Messages';
 import EntryList from '@/app/components/EntryList';
 import Abbr from '@/app/components/Abbr';
 import WorkerTab from './WorkerTab';
+import School from './School';
 
 const TABS = [
   { key: 'overview', label: 'Overview', family: true },
@@ -34,6 +35,7 @@ const TABS = [
   { key: 'forms', label: 'Forms' },
   { key: 'goals', label: 'Goals', family: true },
   { key: 'logs', label: 'Logs' },
+  { key: 'school', label: '🎒 School' },
   { key: 'money', label: 'Money' },
   { key: 'incidents', label: 'Incidents' },
   { key: 'requirements', label: 'Requirements' },
@@ -279,6 +281,13 @@ export default async function ResidentPage({ params, searchParams }) {
         <>
           {tab === 'all' && <h2 className="page-break">Logs</h2>}
           <Logs supabase={supabase} resident={resident} type={sp.type} isAdmin={isAdmin} />
+        </>
+      )}
+
+      {isStaff && (tab === 'school' || tab === 'all') && (
+        <>
+          {tab === 'all' && <h2 className="page-break">School</h2>}
+          <School supabase={supabase} resident={resident} canManage={canEditResident} print={tab === 'all'} />
         </>
       )}
 

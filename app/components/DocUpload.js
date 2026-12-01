@@ -93,7 +93,7 @@ export default function DocUpload({ homeId, residentId, categories }) {
         </label>
         <label>Title<input name="title" placeholder="Leave blank to use the file names" /></label>
         <label>Category (applies to all)
-          <select name="category" defaultValue="">
+          <select name="category" defaultValue={categories?.length === 1 ? categories[0] : ""}>
             <option value="">—</option>
             {categories.map((c) => <option key={c}>{c}</option>)}
           </select>
