@@ -135,3 +135,13 @@ begin
     execute d;
   end if;
 end $$;
+
+-- Staff requests accept the new "benefits" letter type too (government program, school or student aid).
+do $$
+declare d text;
+begin
+  d := pg_get_functiondef('public.request_verification_letter(text, text, boolean, boolean)'::regprocedure);
+  if position('''benefits''' in d) = 0 then
+    execute replace(d, 'purpose in (''general'', ''bank'', ''immigration'')', 'purpose in (''general'', ''bank'', ''benefits'', ''immigration'')');
+  end if;
+end $$;

@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { requireUser } from '@/lib/auth';
 import { createAdminClient, adminKey } from '@/lib/supabase/admin';
 import { fmtDate } from '@/lib/options';
-import { PURPOSES } from '@/lib/letters';
+import { PURPOSES, PURPOSE_INFO } from '@/lib/letters';
+import LetterForm from './LetterForm';
 import { issueEmploymentLetter, cancelEmploymentLetter } from './actions';
 
 export const dynamic = 'force-dynamic';
@@ -33,24 +34,8 @@ export default async function EmploymentLetters({ searchParams }) {
       {sp.ok && <p className="ok">{sp.ok}{sp.l && <> · <a href={`/letters/${sp.l}/pdf`} target="_blank" rel="noreferrer">Open the PDF</a></>}</p>}
       {sp.error && <p className="error">{sp.error}</p>}
 
-      {!staff.length ? <p className="card muted">There is nobody you can make an employment letter for. PCs make letters for frontline staff in their house, Program Managers for staff in their houses, and directors and HR for anyone.</p> : (
-        <form action={issueEmploymentLetter} className="card">
-          <h2 style={{ marginTop: 0 }}>Make a letter</h2>
-          <label>Staff member
-            <select name="profile_id" required defaultValue="">
-              <option value="" disabled>Choose…</option>
-              {staff.map((p) => <option key={p.id} value={p.id} disabled={!eligible(p.hire_date)}>{p.full_name}{p.job ? ` – ${p.job}` : ''}{p.home ? ` (${p.home})` : ''}{!eligible(p.hire_date) ? ' – not yet 3 months' : ''}</option>)}
-            </select>
-          </label>
-          <label>What it is for
-            <select name="purpose" defaultValue="general">{Object.entries(PURPOSES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
-          </label>
-          <label style={{ fontWeight: 400 }}><input type="checkbox" name="include_hours" defaultChecked /> Show regular hours and hours actually worked</label>
-          <label style={{ fontWeight: 400 }}><input type="checkbox" name="include_pay" /> Show pay (only if the staff member asked for it)</label>
-          <label style={{ fontWeight: 400 }}><input type="checkbox" name="consent" required /> The staff member asked for this letter and agreed to what it shows.</label>
-          <p className="small muted">Immigration letters include the occupation code and the role charter as Schedule A.</p>
-          <button>Issue the letter</button>
-        </form>
+      {!staff.length ? <p className="card muted">There is nobody you can make an employment letter for. PCs make letters for frontline staff in their house, Program Managers for staff in their houses (including the PC), and directors and HR for anyone. Nobody makes their own letter.</p> : (
+        <LetterForm staff={staff.map((p) => ({ ...p, ok: eligible(p.hire_date) }))} purposes={PURPOSES} info={PURPOSE_INFO} action={issueEmploymentLetter} />
       )}
 
       <h2>{hrOk ? 'Letters made by managers' : 'Letters I made'}</h2>

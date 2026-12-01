@@ -21,7 +21,7 @@ function detailsFrom(fd) {
   return Object.fromEntries(Object.entries({
     effective: dateOk(t(fd, 'effective')), newPosition: t(fd, 'newPosition', 120), payText: t(fd, 'payText', 200), reason: t(fd, 'reason', 300),
     reportsTo: t(fd, 'reportsTo', 160), termYears: t(fd, 'termYears', 4), includePay: fd.get('includePay') === 'on' || undefined,
-    includeHours: fd.get('includeHours') === 'on' || undefined, purpose: ['general', 'bank', 'immigration'].includes(t(fd, 'purpose')) ? t(fd, 'purpose') : undefined,
+    includeHours: fd.get('includeHours') === 'on' || undefined, purpose: ['general', 'bank', 'benefits', 'immigration'].includes(t(fd, 'purpose')) ? t(fd, 'purpose') : undefined,
   }).filter(([, v]) => v != null && v !== undefined));
 }
 
@@ -107,7 +107,7 @@ export async function sendLetter(fd) {
 export async function requestVerification(fd) {
   const { supabase } = await requireUser(['admin', 'manager', 'staff']);
   const { error } = await supabase.rpc('request_verification_letter', { note: t(fd, 'note', 500),
-    purpose: ['general', 'bank', 'immigration'].includes(t(fd, 'purpose')) ? t(fd, 'purpose') : 'general',
+    purpose: ['general', 'bank', 'benefits', 'immigration'].includes(t(fd, 'purpose')) ? t(fd, 'purpose') : 'general',
     include_pay: fd.get('includePay') === 'on', include_hours: fd.get('includeHours') === 'on' });
   if (error) go('/letters', error.message, true);
   revalidatePath('/letters');

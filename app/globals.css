@@ -1167,3 +1167,7 @@ button.danger-soft { background: #b3261e; color: #fff; }
 .verify-card { text-align: left; border-top: 6px solid #2E5E4E; }
 .verify-card.bad { border-top-color: #b42318; }
 .verify-card.ok h1 { color: #2E5E4E; } .verify-card.bad h1 { color: #b42318; }
+.lt-kinds { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; }
+.lt-kind { display: flex; flex-direction: column; gap: 4px; text-align: left; padding: 12px; background: #fff; color: #1d2420; border: 2px solid #d5e2db; border-radius: 12px; font-weight: 400; }
+.lt-kind span { font-size: .85rem; color: #5b6660; }
+.lt-kind.on { border-color: #2E5E4E; background: #e3efe9; }
