@@ -22,7 +22,7 @@ export async function addOnCall(fd) {
   const { error } = await supabase.from('on_call').insert({ home_id: home === 'all' ? null : home, profile_id: who, role, starts_at: from, ends_at: to, note: t(fd, 'note', 200) });
   revalidatePath('/on-call');
   if (error) back(error.message.includes('row-level') ? 'Only directors, the Administrator, or a Program Manager for their own houses can change the on-call schedule.' : error.message, true);
-  back(`Added: on call ${bcWhen(from)} to ${bcWhen(to)}.`);
+  back(`Added: on call ${bcWhen(from)} to ${bcWhen(to)}`);
 }
 
 export async function removeOnCall(fd) {
