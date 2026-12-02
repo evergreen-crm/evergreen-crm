@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { saveAnswers, submitApplication, removeFile } from '@/app/apply/actions';
-import { SECTIONS, prequalQuestions, EDUCATION_LEVELS, highestEducation, CERT_PICKS, LANG_LEVELS, HEARD, missingFor } from '@/lib/jobs';
+import { SECTIONS, prequalQuestions, EDUCATION_LEVELS, highestEducation, CERT_PICKS, LANG_LEVELS, HEARD, missingFor, missingBySection } from '@/lib/jobs';
+import ShiftPattern from '@/app/components/ShiftPattern';
+import { patternsFor } from '@/lib/shiftPattern';
 import { questionnaireFor, CONDITIONS, AVAIL_TYPES, AVAIL_SHIFTS, CONTACT_CURRENT, EXPLAIN_HELP } from '@/lib/questionnaire';
 
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -21,6 +23,7 @@ export default function ApplyForm({ token, posting, initial, files: initialFiles
   const [msg, setMsg] = useState(null);
   const [busy, setBusy] = useState(false);
   const [sign, setSign] = useState('');
+  const [step, setStep] = useState(null);
   const dirty = useRef(false);
   const router = useRouter();
   const set = (path, v) => { dirty.current = true; setA((x) => setPath(x, path, typeof v === 'function' ? v(get(x, path)) : v)); };
@@ -106,17 +109,63 @@ export default function ApplyForm({ token, posting, initial, files: initialFiles
     );
   };
   // A section (called as a function, not a component, so typing never loses focus).
-  const sec = (id, open, children) => {
-    const [, label] = SECTIONS.find(([k]) => k === id);
-    const n = SECTIONS.findIndex(([k]) => k === id) + 1;
-    return <details key={id} className="card" open={open || undefined}><summary><strong>{n}. {label}</strong></summary><div style={{ marginTop: 10 }}>{children}</div></details>;
-  };
+  // Steps unlock in order: a step opens only when every earlier step is complete.
   const missing = missingFor(a, { posting, resume_path: files.resume });
+  const bySec = missingBySection(a, { posting, resume_path: files.resume });
+  const firstOpen = SECTIONS.findIndex(([k]) => k !== 'declaration' && bySec[k]?.length);
+  const lastUnlocked = firstOpen === -1 ? SECTIONS.length - 1 : firstOpen;
+  const current = Math.min(step ?? lastUnlocked, lastUnlocked);
+  const doneCount = SECTIONS.filter(([k], i) => i < lastUnlocked || (k !== 'declaration' && i <= lastUnlocked && !bySec[k]?.length)).length;
+  const go = (i) => { setStep(i); if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  async function next(i) {
+    if (dirty.current) { dirty.current = false; const r = await saveAnswers(token, a); if (r?.ok) setSaved(r.savedAt); }
+    go(i + 1);
+  }
+  const sec = (id, open, children) => {
+    const idx = SECTIONS.findIndex(([k]) => k === id);
+    if (idx !== current) return null;
+    const label = SECTIONS[idx][1];
+    const here = bySec[id] ?? [];
+    return (
+      <section key={id} className="card">
+        <h2 style={{ marginTop: 0 }}>Step {idx + 1} of {SECTIONS.length}: {label}</h2>
+        {children}
+        {id !== 'declaration' && here.length > 0 && <div className="message small"><strong>To go to the next step, finish:</strong><ul>{here.map((m) => <li key={m}>{m}</li>)}</ul></div>}
+        <div className="row no-print" style={{ alignItems: 'center', marginTop: 12 }}>
+          {idx > 0 && <button type="button" className="secondary" onClick={() => go(idx - 1)}>← Back</button>}
+          {id !== 'declaration' && <button type="button" className="secondary" onClick={save} disabled={busy}>💾 Save</button>}
+          {id !== 'declaration' && <button type="button" disabled={busy || here.length > 0} onClick={() => next(idx)}>Next: {SECTIONS[idx + 1][1]} →</button>}
+        </div>
+      </section>
+    );
+  };
+  const tabs = (
+    <nav className="no-print" aria-label="Application steps" style={{ margin: '8px 0 14px' }}>
+      <div style={{ height: 8, borderRadius: 4, background: 'var(--border, #e5e5e5)', overflow: 'hidden', marginBottom: 8 }}>
+        <div style={{ width: `${Math.round((doneCount / SECTIONS.length) * 100)}%`, height: '100%', background: 'var(--green, #2e7d32)' }} />
+      </div>
+      <p className="small muted" style={{ margin: '0 0 6px' }}>{doneCount} of {SECTIONS.length} steps done</p>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+        {SECTIONS.map(([k, l], i) => {
+          const locked = i > lastUnlocked;
+          const done = !locked && k !== 'declaration' && !bySec[k]?.length;
+          return (
+            <button key={k} type="button" disabled={locked} onClick={() => go(i)} aria-current={i === current ? 'step' : undefined}
+              className={i === current ? '' : 'secondary'} title={locked ? 'Finish the earlier steps first' : l}
+              style={{ padding: '4px 10px', fontSize: '0.85rem', opacity: locked ? 0.5 : 1 }}>
+              {locked ? '🔒' : done ? '✓' : `${i + 1}.`} {l}
+            </button>
+          );
+        })}
+      </div>
+    </nav>
+  );
   const highest = highestEducation(a.education);
 
   return (
     <form onSubmit={send}>
-      <p className="small">Fill in each section. Your answers are saved as you go (and when you press <strong>Save</strong>). Fields marked * are needed to send.</p>
+      <p className="small">Answer each step, then press <strong>Next</strong>. A step opens once the one before it is complete. Your answers are saved as you go, so you can stop and come back with the link in your email. Fields marked * are required.</p>
+      {tabs}
 
       {sec('contact', true, <>
         <div className="row">{T('First name *', 'contact.first', { autoComplete: 'given-name', maxLength: 80 })}{T('Last name *', 'contact.last', { autoComplete: 'family-name', maxLength: 80 })}</div>
@@ -157,6 +206,21 @@ export default function ApplyForm({ token, posting, initial, files: initialFiles
         <div className="row">{T('Earliest date you could start *', 'availability.date', { type: 'date' })}</div>
         <p style={{ margin: '8px 0 4px' }}>Employment type you are open to (choose all that apply) *</p>{Multi('availability.types', AVAIL_TYPES)}
         <p style={{ margin: '12px 0 4px' }}>Shifts you are available for (choose all that apply)</p>{Multi('availability.shifts', AVAIL_SHIFTS)}
+        {(() => {
+          const pt = patternsFor(a.availability, posting);
+          if (!pt.teams.length && !pt.casual) return <p className="small muted" style={{ marginTop: 12 }}>Choose an employment type and the shifts you can work (days, evenings or overnights) to see your shift pattern here.</p>;
+          return (
+            <div className="card" style={{ background: 'transparent', marginTop: 12 }}>
+              <h3 style={{ marginTop: 0 }}>Your shift pattern</h3>
+              <p className="small">Evergreen uses fixed teams with 8-hour shifts. Based on your choices, this is what your schedule would look like:</p>
+              {pt.teams.length > 0 && pt.kinds.length === 0 && <p className="small muted">Choose full-time or part-time above to see the pattern for your team.</p>}
+              {pt.teams.map((t) => pt.kinds.map((k) => <ShiftPattern key={t + k} team={t} kind={k} />))}
+              {pt.casual && <p className="small"><strong>Casual / relief:</strong> no fixed pattern. You are offered open shifts (sick calls, holidays) and choose the ones you take.</p>}
+              {pt.noWeekends && <p className="small">⚠️ Full-time and part-time teams work every other weekend. If you can’t work weekends, tell us in the Questions step.</p>}
+              {posting?.shift_team && posting.shift_team !== 'Any' && <p className="small muted">This job is on the {posting.shift_team.toLowerCase()} team, so that team’s pattern is shown.</p>}
+            </div>
+          );
+        })()}
       </>)}
 
       {sec('conditions', false, <>

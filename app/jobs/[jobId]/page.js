@@ -6,6 +6,8 @@ import { fmtDate, todayISO } from '@/lib/options';
 import { wageText } from '@/lib/jobs';
 import { startApplication } from '@/app/apply/actions';
 import { checklistFor } from '@/lib/prescreenChecklist';
+import ShiftPattern from '@/app/components/ShiftPattern';
+import { postingPattern, TEAMS } from '@/lib/shiftPattern';
 
 export const dynamic = 'force-dynamic';
 const PROGRAM = { MCFD: 'Children and youth (MCFD)', CLBC: 'Adults (CLBC)', Both: 'Children, youth and adults (MCFD and CLBC)' };
@@ -33,6 +35,13 @@ export default async function Posting({ params, searchParams }) {
       {p.summary && <section>{para(p.summary)}</section>}
       {p.duties && <section><h2>What you’ll do</h2>{para(p.duties)}</section>}
       {p.requirements && <section><h2>What you need</h2>{para(p.requirements)}</section>}
+      <section><h2>Shift pattern</h2>
+        {(() => { const pp = postingPattern(p); const teams = pp.team ? [pp.team] : Object.keys(TEAMS); return (<>
+          <p className="small">{pp.team ? `This job is on the ${TEAMS[pp.team].label.toLowerCase()} (${TEAMS[pp.team].time}).` : 'You choose your team (day, evening or awake night) in the application.'} Shifts are 8 hours, with every other weekend off.</p>
+          {pp.team ? pp.kinds.map((k) => <ShiftPattern key={k} team={pp.team} kind={k} />)
+            : <details><summary className="small">See the pattern for each team</summary>{teams.map((t) => pp.kinds.map((k) => <ShiftPattern key={t + k} team={t} kind={k} compact />))}</details>}
+        </>); })()}
+      </section>
       <section><h2>Requirements checklist</h2>
         <p className="small muted">What you need for this job. You tick these in your pre-screen and upload photos of your certificates. It’s fine if some are in progress.</p>
         {checklistFor({ program: p.program, drives: p.drives }).filter((g) => g.group !== 'How we work').map((g) => (

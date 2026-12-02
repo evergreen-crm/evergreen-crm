@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { requireUser } from '@/lib/auth';
 import { canEditJobs } from '@/lib/jobsAccess';
-import { STATUSES, EMPLOYMENT_TYPES, SHIFT_TEAMS } from '@/lib/jobs';
+import { STATUSES, EMPLOYMENT_TYPES, SHIFT_TEAMS, REGIONS } from '@/lib/jobs';
 import { sendEmail } from '@/lib/email';
 import { createAdminClient, adminKey } from '@/lib/supabase/admin';
 import { emailPrescreenLink } from '@/lib/prescreenLink';
@@ -33,6 +33,7 @@ export async function savePosting(fd) {
     wage_unit: t(fd, 'wage_unit') === 'year' ? 'year' : 'hour',
     summary: t(fd, 'summary', 3000), duties: t(fd, 'duties'), requirements: t(fd, 'requirements'),
     drives: fd.get('drives') === 'on', closing_date: t(fd, 'closing_date'),
+    region: REGIONS.includes(t(fd, 'region')) ? t(fd, 'region') : null,
     questionnaire: ['cyw', 'pc', 'pm', 'director', 'hr', 'hs', 'relief'].includes(t(fd, 'questionnaire')) ? t(fd, 'questionnaire') : null,
   };
   if (!row.title) back('error=' + encodeURIComponent('Enter a job title.'));

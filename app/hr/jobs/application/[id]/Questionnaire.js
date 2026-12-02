@@ -3,6 +3,8 @@
 import { questionnaireFor, CONDITIONS, REFERENCE_QUESTIONS, SCORES, screenIn } from '@/lib/questionnaire';
 import { fmtDate } from '@/lib/options';
 import { saveScores } from '../../actions';
+import ShiftPattern from '@/app/components/ShiftPattern';
+import { patternsFor } from '@/lib/shiftPattern';
 
 const yn = (v) => ({ yes: 'Yes', no: 'No', skip: 'Prefer not to answer' }[v] ?? '—');
 function Pick({ name, value, disabled }) {
@@ -56,6 +58,11 @@ export default function Questionnaire({ a, edit }) {
 
           <h3>Availability</h3>
           <p className="small">Can start {av.date ? fmtDate(av.date) : '—'} · Open to: {(av.types ?? []).join(', ') || '—'} · Shifts: {(av.shifts ?? []).join(', ') || '—'}</p>
+          {(() => { const pt = patternsFor(av, a.posting); return (<>
+            {pt.teams.map((t) => pt.kinds.map((k) => <ShiftPattern key={t + k} team={t} kind={k} compact />))}
+            {pt.casual && <p className="small">Also open to casual / relief shifts.</p>}
+            {pt.noWeekends && <p className="small">⚠️ Did not tick weekends (teams work every other weekend).</p>}
+          </>); })()}
 
           <h3>Conditions of employment</h3>
           <ol className="small">{CONDITIONS.map((c) => { const v = x.conditions?.[c.key]; return (

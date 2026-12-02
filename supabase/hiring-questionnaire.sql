@@ -22,3 +22,6 @@ begin
   new.updated_at := now();
   return new;
 end $$;
+
+-- Careers page region tabs (Dec 2, 2026).
+alter table public.job_postings add column if not exists region text check (region in ('Metro Vancouver','Fraser Valley','Vancouver Island','Interior','Northern BC','Several regions'));
