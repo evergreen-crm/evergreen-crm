@@ -16,14 +16,14 @@ export default async function OnCall({ searchParams }) {
   const now = new Date();
   const [{ data: homes }, { data: rows }, { data: people }] = await Promise.all([
     supabase.from('homes').select('id, name, on_call_phone').order('name'),
-    supabase.from('on_call').select('id, home_id, profile_id, role, starts_at, ends_at, note, person:profile_id(full_name, phone)').gte('ends_at', now.toISOString()).lte('starts_at', new Date(now.getTime() + 35 * 86400e3).toISOString()).order('starts_at'),
+    supabase.rpc('on_call_schedule', { p_from: now.toISOString(), p_to: new Date(now.getTime() + 35 * 86400e3).toISOString() }),
     supabase.from('profiles').select('id, full_name, level, home_id').eq('active', true).in('role', ['staff', 'manager', 'admin']).gte('level', 2).is('staff_group', null).order('level', { ascending: false }),
   ]);
   const canPlanAny = profile.role === 'admin' || (levelOf(profile) >= 4 && !groupOf(profile));
   const canPlan = canPlanAny || levelOf(profile) === 3;
-  const all = rows ?? [];
+  const all = (rows ?? []).map((r) => ({ ...r, person: { full_name: r.full_name, phone: r.phone } }));
   const live = (h) => all.filter((r) => new Date(r.starts_at) <= now && (r.home_id === h || r.home_id === null))
-    .sort((a, b) => (a.home_id === null) - (b.home_id === null) || (a.role !== 'primary') - (b.role !== 'primary'));
+    .sort((a, b) => (a.role !== 'primary') - (b.role !== 'primary') || (a.home_id === null) - (b.home_id === null));
   const mine = (homes ?? []).slice().sort((a, b) => (b.id === profile.home_id) - (a.id === profile.home_id));
   const p = presets(now);
 

@@ -72,3 +72,15 @@ returns setof uuid language sql stable security definer set search_path = public
 $$;
 
 revoke all on public.on_call from anon;
+
+-- The schedule with names and phones (staff can't read every profile, but they need to know who to call).
+create or replace function public.on_call_schedule(p_from timestamptz, p_to timestamptz)
+returns table (id uuid, home_id uuid, profile_id uuid, role text, starts_at timestamptz, ends_at timestamptz, note text, full_name text, phone text)
+language sql stable security definer set search_path = public as $$
+  select o.id, o.home_id, o.profile_id, o.role, o.starts_at, o.ends_at, o.note, p.full_name, p.phone
+    from on_call o join profiles p on p.id = o.profile_id
+   where app_role()::text in ('admin', 'manager', 'staff') and o.ends_at >= p_from and o.starts_at <= p_to
+   order by o.starts_at, (o.role <> 'primary');
+$$;
+revoke all on function public.on_call_schedule(timestamptz, timestamptz) from public, anon;
+grant execute on function public.on_call_schedule(timestamptz, timestamptz) to authenticated;
