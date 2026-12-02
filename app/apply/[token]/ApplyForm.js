@@ -116,6 +116,8 @@ export default function ApplyForm({ token, posting, initial, files: initialFiles
   const lastUnlocked = firstOpen === -1 ? SECTIONS.length - 1 : firstOpen;
   const current = Math.min(step ?? lastUnlocked, lastUnlocked);
   const doneCount = SECTIONS.filter(([k], i) => i < lastUnlocked || (k !== 'declaration' && i <= lastUnlocked && !bySec[k]?.length)).length;
+  // Open at the first unfinished step once, then stay on the chosen step (no jumping ahead while typing).
+  useEffect(() => { if (step === null) setStep(lastUnlocked); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const go = (i) => { setStep(i); if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' }); };
   async function next(i) {
     if (dirty.current) { dirty.current = false; const r = await saveAnswers(token, a); if (r?.ok) setSaved(r.savedAt); }
