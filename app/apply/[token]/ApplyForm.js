@@ -23,7 +23,7 @@ export default function ApplyForm({ token, posting, initial, files: initialFiles
   const [sign, setSign] = useState('');
   const dirty = useRef(false);
   const router = useRouter();
-  const set = (path, v) => { dirty.current = true; setA((x) => setPath(x, path, v)); };
+  const set = (path, v) => { dirty.current = true; setA((x) => setPath(x, path, typeof v === 'function' ? v(get(x, path)) : v)); };
   const qs = prequalQuestions(posting);
   const qn = questionnaireFor(posting);
 
@@ -79,7 +79,7 @@ export default function ApplyForm({ token, posting, initial, files: initialFiles
   const Multi = (path, options) => (
     <span className="row" style={{ gap: 12, flexWrap: 'wrap' }}>
       {options.map((o) => { const cur = get(a, path) ?? []; return (
-        <label key={o} className="check"><input type="checkbox" checked={cur.includes(o)} onChange={(e) => set(path, e.target.checked ? [...cur, o] : cur.filter((x) => x !== o))} /> {o}</label>); })}
+        <label key={o} className="check"><input type="checkbox" checked={cur.includes(o)} onChange={(e) => { const on = e.target.checked; set(path, (now = []) => (on ? [...now.filter((x) => x !== o), o] : now.filter((x) => x !== o))); }} /> {o}</label>); })}
     </span>
   );
   // A screening question: Yes/No plus an explanation (required for ED/EX when "yes", optional for assets).
