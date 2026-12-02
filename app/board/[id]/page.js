@@ -19,12 +19,15 @@ export default async function HouseBoard({ params }) {
   const { today, boards } = allowed ? await houseBoards(supabase, [id]) : { today: '', boards: [] };
   const b = boards[0];
   if (!b) return <main><p className="small"><Link href="/board">← All houses</Link></p><p>House not found, or you cannot see it.</p></main>;
+  const { data: oc } = await supabase.rpc('on_call_now', { p_home: id });
+  const onCall = (oc ?? [])[0];
   return (
     <main>
       <AutoRefresh seconds={60} />
       <p className="small"><Link href="/board">← All houses</Link> · <Link href={`/homes/${id}`}>House page</Link></p>
       <h1>{LIGHT[b.light].icon} {b.home.name} – today</h1>
       <p className="small muted">{fmtDate(today)} · {LIGHT[b.light].label} · updates every minute</p>
+      <p className="small">📞 <Link href="/on-call">On call now</Link>: {onCall ? <><strong>{onCall.full_name}</strong>{onCall.phone ? <> · <a href={`tel:${String(onCall.phone).replace(/[^\d+]/g, '')}`}>{onCall.phone}</a></> : null}</> : <span className="muted">nobody scheduled</span>}</p>
       {b.reasons.length > 0 && <section className="card" style={{ borderLeft: `5px solid ${b.light === 'red' ? '#b3261e' : '#c77700'}` }}><ul style={{ paddingLeft: 18, margin: 0 }}>{b.reasons.map((r, i) => <li key={i}>{r.level === 'red' ? '🔴' : '🟠'} {r.text}</li>)}</ul></section>}
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 12 }}>
