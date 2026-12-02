@@ -4,10 +4,11 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { requireUser } from '@/lib/auth';
 import { canEditJobs } from '@/lib/jobsAccess';
-import { STATUSES, EMPLOYMENT_TYPES, SHIFT_TEAMS } from '@/lib/jobs';
+import { STATUSES, EMPLOYMENT_TYPES, SHIFT_TEAMS, REGIONS } from '@/lib/jobs';
 import { sendEmail } from '@/lib/email';
 import { createAdminClient, adminKey } from '@/lib/supabase/admin';
 import { emailPrescreenLink } from '@/lib/prescreenLink';
+import { sendJobAlerts } from '@/lib/jobAlerts';
 
 const t = (fd, k, max = 4000) => { const v = fd.get(k); return typeof v === 'string' && v.trim() !== '' ? v.trim().slice(0, max) : null; };
 const num = (fd, k) => { const v = t(fd, k); const n = v === null ? null : Number(v.replace(/[$,\s]/g, '')); return Number.isFinite(n) && n > 0 ? n : null; };
@@ -33,6 +34,8 @@ export async function savePosting(fd) {
     wage_unit: t(fd, 'wage_unit') === 'year' ? 'year' : 'hour',
     summary: t(fd, 'summary', 3000), duties: t(fd, 'duties'), requirements: t(fd, 'requirements'),
     drives: fd.get('drives') === 'on', closing_date: t(fd, 'closing_date'),
+    region: REGIONS.includes(t(fd, 'region')) ? t(fd, 'region') : null,
+    questionnaire: ['cyw', 'pc', 'pm', 'director', 'hr', 'hs', 'relief'].includes(t(fd, 'questionnaire')) ? t(fd, 'questionnaire') : null,
   };
   if (!row.title) back('error=' + encodeURIComponent('Enter a job title.'));
   if (row.wage_min && row.wage_max && row.wage_max < row.wage_min) back('error=' + encodeURIComponent('The top of the wage range is lower than the bottom.'));
@@ -48,11 +51,15 @@ export async function setPostingStatus(fd) {
   const { supabase, user } = await editor();
   const id = t(fd, 'id'); const status = t(fd, 'status');
   if (!['Draft', 'Open', 'Closed'].includes(status)) redirect(`/hr/jobs/${id}`);
+  const { data: before } = await supabase.from('job_postings').select('status').eq('id', id).maybeSingle();
   const patch = { status, ...(status === 'Open' ? { published_by: user.id, published_at: new Date().toISOString() } : {}) };
   const { error } = await supabase.from('job_postings').update(patch).eq('id', id);
   if (error) redirect(`/hr/jobs/${id}?error=${encodeURIComponent(error.message.includes('wage_to_open') ? 'Add the wage range before publishing (B.C. pay transparency rules require it on public postings).' : error.message)}`);
+  // Job alerts: email matching subscribers when a posting goes live (each person once per posting).
+  let alerts = '';
+  if (status === 'Open' && before?.status !== 'Open') { try { const r = await sendJobAlerts(id); if (r.matched) alerts = ` Job alert sent to ${r.matched} subscriber${r.matched === 1 ? '' : 's'}.`; } catch {} }
   revalidatePath('/hr/jobs'); revalidatePath('/jobs'); revalidatePath(`/hr/jobs/${id}`);
-  redirect(`/hr/jobs/${id}?ok=${encodeURIComponent({ Open: 'Published. It is now on the Careers page.', Closed: 'Closed. It is no longer on the Careers page.', Draft: 'Moved back to draft.' }[status])}`);
+  redirect(`/hr/jobs/${id}?ok=${encodeURIComponent({ Open: 'Published. It is now on the Careers page.' + alerts, Closed: 'Closed. It is no longer on the Careers page.', Draft: 'Moved back to draft.' }[status])}`);
 }
 
 export async function updateApplication(fd) {
@@ -137,4 +144,19 @@ export async function declineApplication(fd) {
   }
   revalidatePath(`/hr/jobs/application/${id}`); revalidatePath('/hr/jobs');
   redirect(`/hr/jobs/application/${id}?ok=${encodeURIComponent(note)}`);
+}
+
+// HR: save the hiring team's questionnaire scores (0–3) and interview notes.
+export async function saveScores(fd) {
+  const { supabase, profile } = await editor();
+  const id = t(fd, 'id');
+  const score = (k) => { const v = t(fd, k); const n = v === null ? null : Number(v); return [0, 1, 2, 3].includes(n) ? n : null; };
+  const ex = {}; const interview = {}; const notes = {};
+  for (let i = 1; i <= 6; i++) { const v = score(`ex.ex${i}`); if (v !== null) ex[`ex${i}`] = v; }
+  for (let i = 0; i < 8; i++) { const v = score(`interview.${i}`); if (v !== null) interview[i] = v; const n = t(fd, `note.${i}`, 1500); if (n) notes[i] = n; }
+  const hr_scores = { ex, interview, notes, by_name: profile.full_name ?? null, at: new Date().toISOString() };
+  const { error } = await supabase.from('job_applications').update({ hr_scores }).eq('id', id);
+  const q = error ? `error=${encodeURIComponent(error.message)}` : `ok=${encodeURIComponent('Scores saved.')}`;
+  revalidatePath(`/hr/jobs/application/${id}`);
+  redirect(`/hr/jobs/application/${id}?${q}#questionnaire`);
 }

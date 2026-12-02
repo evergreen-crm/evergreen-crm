@@ -1,6 +1,7 @@
 // The form to create or edit a job posting (plan B5).
 import { savePosting } from './actions';
-import { EMPLOYMENT_TYPES, SHIFT_TEAMS } from '@/lib/jobs';
+import { EMPLOYMENT_TYPES, SHIFT_TEAMS, REGIONS } from '@/lib/jobs';
+import { POSITIONS, positionKeyFor } from '@/lib/questionnaire';
 
 export default function PostingForm({ p = {}, positions = [], disabled = false }) {
   return (
@@ -15,10 +16,17 @@ export default function PostingForm({ p = {}, positions = [], disabled = false }
             </select>
           </label>
         </div>
+        <label>Application questions (screening, assets, interview)
+          <select name="questionnaire" defaultValue={p.questionnaire ?? ''}>
+            <option value="">Pick from the job title{p.title ? ` (now: ${POSITIONS[positionKeyFor(p)].title})` : ''}</option>
+            {Object.entries(POSITIONS).map(([k, v]) => <option key={k} value={k}>{v.title}</option>)}
+          </select>
+        </label>
         <div className="row">
           <label>Program
             <select name="program" defaultValue={p.program ?? 'Both'}><option value="MCFD">MCFD (children and youth)</option><option value="CLBC">CLBC (adults)</option><option value="Both">Both</option></select>
           </label>
+          <label>Region (Careers page tab)<select name="region" defaultValue={p.region ?? ''}><option value="">Pick from the city</option>{REGIONS.map((r) => <option key={r}>{r}</option>)}</select></label>
           <label>House or area<input name="location" maxLength={120} defaultValue={p.location ?? ''} placeholder="e.g. Surrey" /></label>
         </div>
         <div className="row">
