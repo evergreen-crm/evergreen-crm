@@ -21,6 +21,8 @@ export default async function HrJobs({ searchParams }) {
     supabase.from('job_applications').select('id, posting_id, status, first_name, last_name, submitted_at, flags').order('submitted_at', { ascending: false }),
     supabase.rpc('pay_positions'),
   ]);
+  const { data: ac } = await supabase.rpc('job_alert_count');
+  const alertsOn = ac?.[0]?.confirmed ?? 0;
   const positions = (pos ?? []).length ? pos.map((x) => (typeof x === 'string' ? x : x.position ?? x.pay_positions)).filter(Boolean) : POSITIONS;
   const byPosting = {};
   for (const a of apps ?? []) (byPosting[a.posting_id] ??= []).push(a);
@@ -30,6 +32,7 @@ export default async function HrJobs({ searchParams }) {
     <main>
       <h1>💼 Jobs &amp; applications</h1>
       <p className="muted">Job postings for the public <Link href="/jobs">Careers page</Link> and the applications that come in. HR creates, publishes and closes postings and reviews applications; the Administrator can do the same, and the CEO can read. Applications that don’t lead to a hire are deleted 1 year after the decision.</p>
+      <p className="small">🔔 {Number(alertsOn)} {Number(alertsOn) === 1 ? 'person gets' : 'people get'} job alerts. Publishing a posting emails the ones whose region matches.</p>
       {sp.ok && <p className="message ok">{sp.ok}</p>}
       {sp.error && <p className="message">{sp.error}</p>}
       {error && <p className="message">Could not load postings: {error.message}</p>}

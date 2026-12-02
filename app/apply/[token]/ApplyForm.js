@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { saveAnswers, submitApplication, removeFile } from '@/app/apply/actions';
-import { SECTIONS, prequalQuestions, EDUCATION_LEVELS, highestEducation, CERT_PICKS, LANG_LEVELS, HEARD, missingFor, missingBySection } from '@/lib/jobs';
+import { SECTIONS, prequalQuestions, EDUCATION_LEVELS, highestEducation, CERT_PICKS, LANG_LEVELS, HEARD, missingFor, missingBySection, WORK_STATUS, needsPermit } from '@/lib/jobs';
 import ShiftPattern from '@/app/components/ShiftPattern';
 import { patternsFor } from '@/lib/shiftPattern';
 import { questionnaireFor, CONDITIONS, AVAIL_TYPES, AVAIL_SHIFTS, CONTACT_CURRENT, EXPLAIN_HELP } from '@/lib/questionnaire';
@@ -110,8 +110,9 @@ export default function ApplyForm({ token, posting, initial, files: initialFiles
   };
   // A section (called as a function, not a component, so typing never loses focus).
   // Steps unlock in order: a step opens only when every earlier step is complete.
-  const missing = missingFor(a, { posting, resume_path: files.resume });
-  const bySec = missingBySection(a, { posting, resume_path: files.resume });
+  const appFiles = { posting, resume_path: files.resume, permit_path: files.permit };
+  const missing = missingFor(a, appFiles);
+  const bySec = missingBySection(a, appFiles);
   const firstOpen = SECTIONS.findIndex(([k]) => k !== 'declaration' && bySec[k]?.length);
   const lastUnlocked = firstOpen === -1 ? SECTIONS.length - 1 : firstOpen;
   const current = Math.min(step ?? lastUnlocked, lastUnlocked);
@@ -188,7 +189,18 @@ export default function ApplyForm({ token, posting, initial, files: initialFiles
           <div key={q.key} style={{ marginBottom: 12 }}>
             <p style={{ margin: '0 0 4px' }}>{q.q}{q.must ? ' *' : ''}</p>
             {YesNo(`prequal.${q.key}`)}
-            {q.expiry && get(a, `prequal.${q.key}`) === 'yes' && <div className="row">{T('If your permit expires, the expiry date', `prequal.${q.key}_expiry`, { type: 'date' })}</div>}
+            {q.key === 'work_canada' && get(a, 'prequal.work_canada') === 'yes' && <>
+              {Sel('Your current status in Canada *', 'prequal.status', WORK_STATUS)}
+              {needsPermit(get(a, 'prequal.status')) && (
+                <div className="card" style={{ background: 'transparent' }}>
+                  <div className="row">{T('Permit expiry date *', 'prequal.work_canada_expiry', { type: 'date' })}</div>
+                  <p style={{ margin: '6px 0 4px' }}>Photo or PDF of your permit *</p>
+                  {files.permit
+                    ? <p className="small">📄 {files.permit} · <button type="button" className="link small" onClick={() => dropFile('permit')}>Replace</button></p>
+                    : <p><input type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" disabled={busy} onChange={(e) => upload('permit', e.target.files?.[0])} /></p>}
+                  <p className="small muted">A clear photo of the front of the permit is fine (up to 2 MB). Only HR sees it. If you are hired, we remind you 90, 60, 30 and 7 days before it expires so you have time to renew.</p>
+                </div>)}
+            </>}
             {q.must && get(a, `prequal.${q.key}`) === 'no' && <p className="small message">Thank you for being honest. This is usually needed for the job; you can still send your application and HR will review it.</p>}
           </div>))}
       </>)}

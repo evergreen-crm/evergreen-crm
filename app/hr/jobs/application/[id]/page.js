@@ -23,7 +23,7 @@ export default async function HrApplication({ params, searchParams }) {
     .select('*, posting:posting_id(id, title, job_id, position, questionnaire, program, shift_team, drives), decider:decided_by(full_name)').eq('id', id).maybeSingle();
   if (!a) notFound();
   const sign = async (path) => (path ? (await supabase.storage.from('applications').createSignedUrl(path, 600)).data?.signedUrl : null);
-  const [resumeUrl, coverUrl] = await Promise.all([sign(a.resume_path), sign(a.cover_path)]);
+  const [resumeUrl, coverUrl, permitUrl] = await Promise.all([sign(a.resume_path), sign(a.cover_path), sign(a.permit_path)]);
   const x = a.answers ?? {};
   const c = x.contact ?? {};
   const closed = ['Hired', 'Not selected', 'Withdrawn'].includes(a.status);
@@ -68,7 +68,18 @@ export default async function HrApplication({ params, searchParams }) {
           <Row k="Email" v={a.email} /><Row k="Alternate email" v={c.alt_email} /><Row k="Preferred name" v={c.preferred_name} /><Row k="Phone" v={c.phone} />{(c.address || c.city) && <Row k="Address" v={[c.address, c.city, c.postal].filter(Boolean).join(', ')} />}<Row k="Contact by" v={c.preferred} />
         </dl>
         <h2>3. Prequalify</h2>
-        <dl className="kv">{prequalQuestions(a.posting).map((q) => <Row key={q.key} k={q.q} v={yn(x.prequal?.[q.key]) + (x.prequal?.[`${q.key}_expiry`] ? ` (permit expires ${fmtDate(x.prequal[`${q.key}_expiry`])})` : '')} />)}</dl>
+        <dl className="kv">{prequalQuestions(a.posting).map((q) => <Row key={q.key} k={q.q} v={yn(x.prequal?.[q.key])} />)}</dl>
+        {x.prequal?.status && (() => {
+          const exp = x.prequal.work_canada_expiry;
+          const days = exp ? Math.round((new Date(exp + 'T12:00:00') - new Date()) / 864e5) : null;
+          return (
+            <div className={`message ${days !== null && days < 180 ? '' : 'ok'}`} style={{ marginTop: 8 }}>
+              <strong>Status in Canada:</strong> {x.prequal.status}
+              {exp && <> · permit expires <strong>{fmtDate(exp)}</strong>{days < 0 ? ' ⛔ already expired' : days < 180 ? ` ⚠️ in ${days} days` : ''}</>}
+              {permitUrl && <> · <a href={permitUrl} target="_blank" rel="noopener">📄 {a.permit_name ?? 'Permit'}</a></>}
+              {exp && <div className="small">Check the original permit at the interview: the name, the expiry date, and any conditions (employer-specific permits must name Evergreen, or need a new permit). If hired, the expiry date goes into the staff file and reminders go out at 90, 60, 30 and 7 days.</div>}
+            </div>);
+        })()}
         <h2>4. Resume and cover letter</h2>
         <p>{resumeUrl ? <a href={resumeUrl} target="_blank" rel="noopener">📄 {a.resume_name ?? 'Resume'}</a> : 'No resume'}{' · '}{coverUrl ? <a href={coverUrl} target="_blank" rel="noopener">📄 {a.cover_name ?? 'Cover letter'}</a> : 'No cover letter'}</p>
         <h2>5. Education</h2>

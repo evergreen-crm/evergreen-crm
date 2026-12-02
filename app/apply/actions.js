@@ -111,7 +111,7 @@ export async function saveAnswers(token, answers) {
 
 export async function removeFile(token, kind) {
   const o = await openApp(token);
-  if (!o || o.app.status !== 'Draft' || !['resume', 'cover'].includes(kind)) return { error: 'Not allowed.' };
+  if (!o || o.app.status !== 'Draft' || !['resume', 'cover', 'permit'].includes(kind)) return { error: 'Not allowed.' };
   const old = o.app[`${kind}_path`];
   await o.admin.from('job_applications').update({ [`${kind}_path`]: null, [`${kind}_name`]: null }).eq('id', o.app.id);
   if (old) await o.admin.storage.from('applications').remove([old]);

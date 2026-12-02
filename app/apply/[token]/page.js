@@ -20,7 +20,7 @@ export default async function Apply({ params, searchParams }) {
   if (!validToken(token) || !adminKey()) notFound();
   const admin = createAdminClient();
   const { data: app } = await admin.from('job_applications')
-    .select('id, status, email, first_name, answers, resume_name, resume_path, cover_name, cover_path, submitted_at, session_hash, posting:posting_id(job_id, title, position, questionnaire, program, shift_team, drives, status, closing_date)')
+    .select('id, status, email, first_name, answers, resume_name, resume_path, cover_name, cover_path, permit_name, permit_path, submitted_at, session_hash, posting:posting_id(job_id, title, position, questionnaire, program, shift_team, drives, status, closing_date)')
     .eq('token', token).maybeSingle();
   if (!app) notFound();
   const sess = await sessionHashFor(token);
@@ -35,7 +35,7 @@ export default async function Apply({ params, searchParams }) {
       {!verified ? <CodeGate token={token} emailHint={hint(app.email)} justSent={sp.sent === '1'} testCode={process.env.NEXT_PUBLIC_APP_ENV === 'test' && /^\d{6}$/.test(sp.testcode ?? '') ? sp.testcode : null} /> : app.status === 'Draft' ? (
         <ApplyForm token={token} posting={app.posting}
           initial={{ ...emptyAnswers({ first: app.first_name, email: app.email }), ...(app.answers ?? {}) }}
-          files={{ resume: app.resume_name, cover: app.cover_name }} />
+          files={{ resume: app.resume_name, cover: app.cover_name, permit: app.permit_name }} />
       ) : (
         <section className="card">
           <h2 style={{ marginTop: 0 }}>Status: {APPLICANT_STATUS[app.status] ?? app.status}</h2>

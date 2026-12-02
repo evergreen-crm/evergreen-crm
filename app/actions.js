@@ -214,6 +214,13 @@ export async function inviteUser(formData) {
     const { data: app } = await admin.from('job_applications').select('id, answers, profile_id, status').eq('id', fromApp).maybeSingle();
     if (app && !app.profile_id) {
       await admin.from('job_applications').update({ profile_id: userId, status: 'Hired' }).eq('id', app.id);
+      // Work permit: its expiry goes into the staff file so the 90 / 60 / 30 / 7-day reminders start.
+      const pq = app.answers?.prequal ?? {};
+      if (pq.work_canada_expiry && pq.status && !['Canadian citizen', 'Permanent resident'].includes(pq.status)) {
+        await admin.from('certifications').insert({ profile_id: userId, cert_type: 'Work permit', expires_on: pq.work_canada_expiry,
+          notes: `${pq.status}. From the online job application (proof in the application file) — check the original and verify.` });
+        offerNote += ' Work permit expiry added to the staff file (reminders on).';
+      }
       const certs = (app.answers?.certs ?? []).filter((c) => c?.name && (c.issued || c.expires));
       if (certs.length) {
         await admin.from('trainings').insert(certs.map((c) => ({

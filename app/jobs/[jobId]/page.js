@@ -37,9 +37,11 @@ export default async function Posting({ params, searchParams }) {
       {p.requirements && <section><h2>What you need</h2>{para(p.requirements)}</section>}
       <section><h2>Shift pattern</h2>
         {(() => { const pp = postingPattern(p); const teams = pp.team ? [pp.team] : Object.keys(TEAMS); return (<>
+          {pp.casual ? <p className="small">Casual / relief: no fixed pattern. You are offered open shifts (sick calls, vacations, holidays) on any team and choose the ones you take. Shifts are 8 hours.</p> : <>
           <p className="small">{pp.team ? `This job is on the ${TEAMS[pp.team].label.toLowerCase()} (${TEAMS[pp.team].time}).` : 'You choose your team (day, evening or awake night) in the application.'} Shifts are 8 hours, with every other weekend off.</p>
           {pp.team ? pp.kinds.map((k) => <ShiftPattern key={k} team={pp.team} kind={k} />)
             : <details><summary className="small">See the pattern for each team</summary>{teams.map((t) => pp.kinds.map((k) => <ShiftPattern key={t + k} team={t} kind={k} compact />))}</details>}
+          </>}
         </>); })()}
       </section>
       <section><h2>Requirements checklist</h2>

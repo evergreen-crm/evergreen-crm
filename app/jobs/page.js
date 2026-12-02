@@ -26,6 +26,7 @@ export default async function Jobs() {
       <div className="row small" style={{ gap: 16, flexWrap: 'wrap' }}>
         <span>✅ Fixed teams, 8-hour shifts</span><span>🗓️ Every other weekend off</span><span>🎓 Training through Evergreen Training Academy</span>
       </div>
+      <p className="card" style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>🔔 <span style={{ flex: 1 }}>Don’t see the right job? Get an email when one opens in your region.</span> <Link href="/jobs/alerts" className="button">Get job alerts</Link></p>
       {jobs.length === 0 ? <p className="card muted">There are no open jobs right now. Please check back soon.</p> : <JobGrid jobs={jobs} regions={regions} today={today} />}
       <p className="muted small">Evergreen Community Care is an equal opportunity employer. If you need an accommodation during hiring, tell us in your application or email HR. Staff sign in to the portal <Link href="/login">here</Link>.</p>
     </main>

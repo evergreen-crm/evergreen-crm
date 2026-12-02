@@ -17,7 +17,7 @@ export default function JobGrid({ jobs, regions, today }) {
   const list = useMemo(() => jobs.filter((j) =>
     (region === 'All' || j.region === region) &&
     (program === 'All' || j.program === program || j.program === 'Both') &&
-    (type === 'All' || j.employment_type === type || j.employment_type === 'Full-time or part-time') &&
+    (type === 'All' || j.employment_type === type || (j.employment_type === 'Full-time or part-time' && type !== 'Casual / relief')) &&
     (team === 'All' || j.shift_team === team || !j.shift_team || j.shift_team === 'Any') &&
     (!q.trim() || `${j.title} ${j.location ?? ''} ${j.job_id} ${j.summary ?? ''}`.toLowerCase().includes(q.trim().toLowerCase()))
   ), [jobs, region, program, type, team, q]);
@@ -34,7 +34,7 @@ export default function JobGrid({ jobs, regions, today }) {
       <div className="row" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'flex-end' }}>
         <label style={{ flex: '2 1 200px' }}>Search<input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Job title, city or job number" /></label>
         <label style={{ flex: '1 1 140px' }}>Program<select value={program} onChange={(e) => setProgram(e.target.value)}><option value="All">All</option><option value="MCFD">Children and youth (MCFD)</option><option value="CLBC">Adults (CLBC)</option></select></label>
-        <label style={{ flex: '1 1 140px' }}>Job type<select value={type} onChange={(e) => setType(e.target.value)}><option>All</option><option>Full-time</option><option>Part-time</option></select></label>
+        <label style={{ flex: '1 1 140px' }}>Job type<select value={type} onChange={(e) => setType(e.target.value)}><option>All</option><option>Full-time</option><option>Part-time</option><option>Casual / relief</option></select></label>
         <label style={{ flex: '1 1 140px' }}>Shift team<select value={team} onChange={(e) => setTeam(e.target.value)}><option>All</option>{Object.keys(TEAMS).map((t) => <option key={t}>{t}</option>)}</select></label>
       </div>
 
@@ -56,7 +56,7 @@ export default function JobGrid({ jobs, regions, today }) {
                 <p className="small muted" style={{ margin: '0 0 6px' }}>{j.job_id}{j.location ? ` · ${j.location}` : ''}</p>
                 {j.wage && <p style={{ margin: '0 0 6px' }}><strong>{j.wage}</strong></p>}
                 <p className="small" style={{ margin: '0 0 6px' }}>{PROGRAM[j.program]} · {j.employment_type}{j.hours_per_week ? ` · ${j.hours_per_week} h/week` : ''}</p>
-                <p className="small" style={{ margin: '0 0 8px' }}>🕒 {t ? `${t.label}, ${t.time}` : 'Day, evening or awake-night team'} · 8-hour shifts · every other weekend off</p>
+                <p className="small" style={{ margin: '0 0 8px' }}>🕒 {j.employment_type === 'Casual / relief' ? 'Casual: pick up open 8-hour shifts when it suits you' : `${t ? `${t.label}, ${t.time}` : 'Day, evening or awake-night team'} · 8-hour shifts · every other weekend off`}</p>
                 <p className="small" style={{ marginTop: 'auto' }}>{j.closing_date ? `Apply by ${j.closing_label}` : 'Open until filled'} · <Link href={`/jobs/${j.job_id}`}>See the job and apply →</Link></p>
               </article>);
           })}
