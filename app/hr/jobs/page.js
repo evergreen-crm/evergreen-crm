@@ -64,7 +64,7 @@ export default async function HrJobs({ searchParams }) {
       {edit && (
         <details className="card" id="new" open={(postings ?? []).length === 0 || undefined}>
           <summary><strong>+ New job posting</strong></summary>
-          <p className="muted small">It starts as a draft. A Job ID (ECC-JOB-YYYY-NNN) is made automatically. Publish it when it’s ready.</p>
+          <p className="muted small">It starts as a draft. A Job ID is made automatically from today’s date (for example ECC-JOB-261202-01: year, month, day, then the number for that day). Publish it when it’s ready.</p>
           <PostingForm positions={positions} />
         </details>
       )}
