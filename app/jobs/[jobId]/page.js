@@ -18,7 +18,7 @@ export async function generateMetadata({ params }) {
 export default async function Posting({ params, searchParams }) {
   const { jobId } = await params;
   const sp = (await searchParams) ?? {};
-  if (!/^ECC-JOB-\d{4}-\d{3,}$/.test(jobId) || !adminKey()) notFound();
+  if (!/^ECC-JOB-(\d{4}-\d{3,}|\d{6}-\d{2,})$/.test(jobId) || !adminKey()) notFound();
   const { data: p } = await createAdminClient().from('job_postings').select('*').eq('job_id', jobId).maybeSingle();
   if (!p || p.status === 'Draft') notFound();
   const open = p.status === 'Open' && (!p.closing_date || p.closing_date >= todayISO());
