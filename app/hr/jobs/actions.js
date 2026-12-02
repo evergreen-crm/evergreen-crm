@@ -33,6 +33,7 @@ export async function savePosting(fd) {
     wage_unit: t(fd, 'wage_unit') === 'year' ? 'year' : 'hour',
     summary: t(fd, 'summary', 3000), duties: t(fd, 'duties'), requirements: t(fd, 'requirements'),
     drives: fd.get('drives') === 'on', closing_date: t(fd, 'closing_date'),
+    questionnaire: ['cyw', 'pc', 'pm', 'director', 'hr', 'hs', 'relief'].includes(t(fd, 'questionnaire')) ? t(fd, 'questionnaire') : null,
   };
   if (!row.title) back('error=' + encodeURIComponent('Enter a job title.'));
   if (row.wage_min && row.wage_max && row.wage_max < row.wage_min) back('error=' + encodeURIComponent('The top of the wage range is lower than the bottom.'));
@@ -137,4 +138,19 @@ export async function declineApplication(fd) {
   }
   revalidatePath(`/hr/jobs/application/${id}`); revalidatePath('/hr/jobs');
   redirect(`/hr/jobs/application/${id}?ok=${encodeURIComponent(note)}`);
+}
+
+// HR: save the hiring team's questionnaire scores (0–3) and interview notes.
+export async function saveScores(fd) {
+  const { supabase, profile } = await editor();
+  const id = t(fd, 'id');
+  const score = (k) => { const v = t(fd, k); const n = v === null ? null : Number(v); return [0, 1, 2, 3].includes(n) ? n : null; };
+  const ex = {}; const interview = {}; const notes = {};
+  for (let i = 1; i <= 6; i++) { const v = score(`ex.ex${i}`); if (v !== null) ex[`ex${i}`] = v; }
+  for (let i = 0; i < 8; i++) { const v = score(`interview.${i}`); if (v !== null) interview[i] = v; const n = t(fd, `note.${i}`, 1500); if (n) notes[i] = n; }
+  const hr_scores = { ex, interview, notes, by_name: profile.full_name ?? null, at: new Date().toISOString() };
+  const { error } = await supabase.from('job_applications').update({ hr_scores }).eq('id', id);
+  const q = error ? `error=${encodeURIComponent(error.message)}` : `ok=${encodeURIComponent('Scores saved.')}`;
+  revalidatePath(`/hr/jobs/application/${id}`);
+  redirect(`/hr/jobs/application/${id}?${q}#questionnaire`);
 }

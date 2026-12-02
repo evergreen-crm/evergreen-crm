@@ -59,7 +59,7 @@ export default async function HrPosting({ params, searchParams }) {
               <td className="small">{a.submitted_at ? fmtDate(a.submitted_at.slice(0, 10)) : '—'}{a.status === 'Draft' && a.reminders_sent > 0 && <div className="muted">📨 {a.reminders_sent} reminder{a.reminders_sent > 1 ? 's' : ''} · last {fmtDate(a.last_reminded_at.slice(0, 10))}</div>}</td>
               <td><span className="badge">{a.status}</span></td>
               <td className="small">{['youth', 'adults', 'complex'].map((k) => a.answers?.experience?.[k] ? `${a.answers.experience[k]} y ${k}` : null).filter(Boolean).join(' · ') || '—'}<div className="muted">{a.answers?.education_highest ?? ''}</div></td>
-              <td className="small">{a.flags?.length ? <span className="badge warn">{a.flags.length} prequalify “no”</span> : '—'}</td>
+              <td className="small">{a.flags?.length ? <span className="badge warn">{a.flags.length} to check</span> : '—'}</td>
             </tr>))}
           </tbody>
         </table>

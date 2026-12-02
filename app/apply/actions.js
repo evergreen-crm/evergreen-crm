@@ -141,7 +141,7 @@ export async function submitApplication(token, answers, signedName) {
   if (error) return { error: 'Could not send: ' + error.message };
   await o.admin.rpc('notify_hr_jobs', {
     t: `New job application: ${a.contact.first} ${a.contact.last}${appNo ? ` (${appNo})` : ''}`,
-    b: `${app.posting?.title ?? ''} (${app.posting?.job_id ?? ''})${flags.length ? ` · ${flags.length} prequalify answer${flags.length === 1 ? '' : 's'} to check` : ''}`,
+    b: `${app.posting?.title ?? ''} (${app.posting?.job_id ?? ''})${flags.length ? ` · ${flags.length} answer${flags.length === 1 ? '' : 's'} to check` : ''}`,
     l: `/hr/jobs/application/${app.id}`, k: `jobapp:${app.id}`,
   });
   await sendEmail({

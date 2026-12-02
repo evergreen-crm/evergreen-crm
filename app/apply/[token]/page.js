@@ -20,7 +20,7 @@ export default async function Apply({ params, searchParams }) {
   if (!validToken(token) || !adminKey()) notFound();
   const admin = createAdminClient();
   const { data: app } = await admin.from('job_applications')
-    .select('id, status, email, first_name, answers, resume_name, resume_path, cover_name, cover_path, submitted_at, session_hash, posting:posting_id(job_id, title, program, shift_team, drives, status, closing_date)')
+    .select('id, status, email, first_name, answers, resume_name, resume_path, cover_name, cover_path, submitted_at, session_hash, posting:posting_id(job_id, title, position, questionnaire, program, shift_team, drives, status, closing_date)')
     .eq('token', token).maybeSingle();
   if (!app) notFound();
   const sess = await sessionHashFor(token);

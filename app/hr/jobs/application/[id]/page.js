@@ -6,6 +6,7 @@ import { canSeeJobs, canEditJobs } from '@/lib/jobsAccess';
 import { fmtDate, fmtDateTime } from '@/lib/options';
 import { STATUSES, prequalQuestions } from '@/lib/jobs';
 import { updateApplication, startPrescreen, declineApplication } from '../../actions';
+import Questionnaire from './Questionnaire';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,7 +20,7 @@ export default async function HrApplication({ params, searchParams }) {
   if (!canSeeJobs(profile)) redirect('/');
   const edit = canEditJobs(profile);
   const { data: a } = await supabase.from('job_applications')
-    .select('*, posting:posting_id(id, title, job_id, program, shift_team, drives), decider:decided_by(full_name)').eq('id', id).maybeSingle();
+    .select('*, posting:posting_id(id, title, job_id, position, questionnaire, program, shift_team, drives), decider:decided_by(full_name)').eq('id', id).maybeSingle();
   if (!a) notFound();
   const sign = async (path) => (path ? (await supabase.storage.from('applications').createSignedUrl(path, 600)).data?.signedUrl : null);
   const [resumeUrl, coverUrl] = await Promise.all([sign(a.resume_path), sign(a.cover_path)]);
@@ -34,7 +35,7 @@ export default async function HrApplication({ params, searchParams }) {
       <p className="muted"><strong>{a.application_no ?? ''}</strong>{a.application_no ? ' · ' : ''}Sent {fmtDateTime(a.submitted_at)} · signed “{a.signed_name}” · <span className="badge">{a.status}</span>{a.decided_at ? ` · decided ${fmtDate(a.decided_at.slice(0, 10))}${a.decider?.full_name ? ` by ${a.decider.full_name}` : ''}` : ''}</p>
       {sp.ok && <p className="message ok">{sp.ok}</p>}
       {sp.error && <p className="message">{sp.error}</p>}
-      {a.flags?.length > 0 && <div className="message"><strong>Prequalify answers to check:</strong><ul>{a.flags.map((f) => <li key={f}>“No” to: {f}</li>)}</ul></div>}
+      {a.flags?.length > 0 && <div className="message"><strong>Answers to check:</strong><ul>{a.flags.map((f) => <li key={f}>{f.startsWith('Was dismissed') || f.startsWith('Does not meet') ? `⚠️ ${f}` : `“No” to: ${f}`}</li>)}</ul></div>}
 
       {edit && (
         <section className="card no-print">
@@ -59,10 +60,12 @@ export default async function HrApplication({ params, searchParams }) {
         </section>
       )}
 
+      <div id="questionnaire"><Questionnaire a={a} edit={edit} /></div>
+
       <section className="card">
         <h2 style={{ marginTop: 0 }}>1. Contact</h2>
         <dl className="kv">
-          <Row k="Email" v={a.email} /><Row k="Phone" v={c.phone} /><Row k="Address" v={[c.address, c.city, c.postal].filter(Boolean).join(', ')} /><Row k="Contact by" v={c.preferred} />
+          <Row k="Email" v={a.email} /><Row k="Alternate email" v={c.alt_email} /><Row k="Preferred name" v={c.preferred_name} /><Row k="Phone" v={c.phone} />{(c.address || c.city) && <Row k="Address" v={[c.address, c.city, c.postal].filter(Boolean).join(', ')} />}<Row k="Contact by" v={c.preferred} />
         </dl>
         <h2>3. Prequalify</h2>
         <dl className="kv">{prequalQuestions(a.posting).map((q) => <Row key={q.key} k={q.q} v={yn(x.prequal?.[q.key]) + (x.prequal?.[`${q.key}_expiry`] ? ` (permit expires ${fmtDate(x.prequal[`${q.key}_expiry`])})` : '')} />)}</dl>
@@ -87,7 +90,7 @@ export default async function HrApplication({ params, searchParams }) {
         <dl className="kv">
           <Row k="Wage expectation" v={x.questions?.wage ? `$${x.questions.wage} per ${x.questions.wage_unit ?? 'hour'}` : null} />
           <Row k="Conflict of interest" v={yn(x.questions?.conflict) + (x.questions?.conflict_detail ? ` — ${x.questions.conflict_detail}` : '')} />
-          <Row k="Accommodation during hiring" v={yn(x.questions?.accommodation)} />
+          <Row k="Accommodation during hiring" v={yn(x.questions?.accommodation) + (x.questions?.accommodation_detail ? ` — ${x.questions.accommodation_detail}` : '')} />
         </dl>
         {x.questions?.selfid && Object.values(x.questions.selfid).some(Boolean) && (
           <details><summary className="small">Self-identification (optional answers; never used to decide)</summary>

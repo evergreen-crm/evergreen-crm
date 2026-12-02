@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { saveAnswers, submitApplication, removeFile } from '@/app/apply/actions';
 import { SECTIONS, prequalQuestions, EDUCATION_LEVELS, highestEducation, CERT_PICKS, LANG_LEVELS, HEARD, missingFor } from '@/lib/jobs';
+import { questionnaireFor, CONDITIONS, AVAIL_TYPES, AVAIL_SHIFTS, CONTACT_CURRENT, EXPLAIN_HELP } from '@/lib/questionnaire';
 
 const clone = (o) => JSON.parse(JSON.stringify(o));
 function setPath(obj, path, value) {
@@ -24,6 +25,7 @@ export default function ApplyForm({ token, posting, initial, files: initialFiles
   const router = useRouter();
   const set = (path, v) => { dirty.current = true; setA((x) => setPath(x, path, v)); };
   const qs = prequalQuestions(posting);
+  const qn = questionnaireFor(posting);
 
   // Save by itself every 30 seconds while typing.
   useEffect(() => {
@@ -74,6 +76,22 @@ export default function ApplyForm({ token, posting, initial, files: initialFiles
         <label key={v} className="check"><input type="radio" name={path} checked={get(a, path) === v} onChange={() => set(path, v)} /> {l}</label>))}
     </span>
   );
+  const Multi = (path, options) => (
+    <span className="row" style={{ gap: 12, flexWrap: 'wrap' }}>
+      {options.map((o) => { const cur = get(a, path) ?? []; return (
+        <label key={o} className="check"><input type="checkbox" checked={cur.includes(o)} onChange={(e) => set(path, e.target.checked ? [...cur, o] : cur.filter((x) => x !== o))} /> {o}</label>); })}
+    </span>
+  );
+  // A screening question: Yes/No plus an explanation (required for ED/EX when "yes", optional for assets).
+  const Screen = (label, text, path, required) => (
+    <div key={path} style={{ marginBottom: 14 }}>
+      <p style={{ margin: '0 0 4px' }}><strong>{label}.</strong> {text}{required ? ' *' : ''}</p>
+      {YesNo(path)}
+      {get(a, path) === 'yes' && (required
+        ? <>{Area('Explain with concrete examples *', `${path}_why`, { maxLength: 2500 })}<p className="small muted" style={{ marginTop: -6 }}>{EXPLAIN_HELP}</p></>
+        : T('Short note (optional)', `${path}_note`, { maxLength: 300 }))}
+    </div>
+  );
   const List = (path, render, blank = {}, max = 8, addLabel = '+ Add another') => {
     const list = get(a, path) ?? [];
     return (
@@ -102,9 +120,10 @@ export default function ApplyForm({ token, posting, initial, files: initialFiles
 
       {sec('contact', true, <>
         <div className="row">{T('First name *', 'contact.first', { autoComplete: 'given-name', maxLength: 80 })}{T('Last name *', 'contact.last', { autoComplete: 'family-name', maxLength: 80 })}</div>
-        <div className="row">{T('Email', 'contact.email', { disabled: true })}{T('Phone *', 'contact.phone', { type: 'tel', autoComplete: 'tel', maxLength: 40 })}</div>
-        {T('Street address', 'contact.address', { autoComplete: 'street-address', maxLength: 200 })}
-        <div className="row">{T('City', 'contact.city', { autoComplete: 'address-level2', maxLength: 80 })}{T('Postal code', 'contact.postal', { autoComplete: 'postal-code', maxLength: 10 })}</div>
+        {T('Preferred name (optional)', 'contact.preferred_name', { maxLength: 80 })}
+        <div className="row">{T('Email', 'contact.email', { disabled: true })}{T('Alternate email (optional)', 'contact.alt_email', { type: 'email', maxLength: 200 })}</div>
+        <div className="row">{T('Phone *', 'contact.phone', { type: 'tel', autoComplete: 'tel', maxLength: 40 })}</div>
+        <p className="small muted">We don’t ask for your home address. Each job posting names its own work site.</p>
         {Sel('How should we contact you? *', 'contact.preferred', ['Email', 'Phone call', 'Text message'])}
       </>)}
 
@@ -120,6 +139,36 @@ export default function ApplyForm({ token, posting, initial, files: initialFiles
             {YesNo(`prequal.${q.key}`)}
             {q.expiry && get(a, `prequal.${q.key}`) === 'yes' && <div className="row">{T('If your permit expires, the expiry date', `prequal.${q.key}_expiry`, { type: 'date' })}</div>}
             {q.must && get(a, `prequal.${q.key}`) === 'no' && <p className="small message">Thank you for being honest. This is usually needed for the job; you can still send your application and HR will review it.</p>}
+          </div>))}
+      </>)}
+
+      {sec('screening', false, <>
+        <p className="small">Questions for the <strong>{qn.title}</strong> position. Answer each one. For every “yes”, explain with concrete examples: where (employer and location), when (dates) and how. <strong>“See résumé” will not be accepted.</strong></p>
+        {Screen('ED1', qn.ed, 'screen.ed1', true)}
+        {qn.ex.map((q, i) => Screen(`EX${i + 1}`, q, `screen.ex${i + 1}`, true))}
+      </>)}
+
+      {sec('assets', false, <>
+        <p className="small">These are not required, but they help. Answer yes or no; a short note is optional.</p>
+        {qn.aq.map((q, i) => Screen(`AQ${i + 1}`, q, `assets.aq${i + 1}`, false))}
+      </>)}
+
+      {sec('availability', false, <>
+        <div className="row">{T('Earliest date you could start *', 'availability.date', { type: 'date' })}</div>
+        <p style={{ margin: '8px 0 4px' }}>Employment type you are open to (choose all that apply) *</p>{Multi('availability.types', AVAIL_TYPES)}
+        <p style={{ margin: '12px 0 4px' }}>Shifts you are available for (choose all that apply)</p>{Multi('availability.shifts', AVAIL_SHIFTS)}
+      </>)}
+
+      {sec('conditions', false, <>
+        <p className="small">Answer each question yes or no.</p>
+        {CONDITIONS.map((c, i) => (
+          <div key={c.key} style={{ marginBottom: 12 }}>
+            <p style={{ margin: '0 0 4px' }}>{i + 1}. {c.q} *</p>
+            {YesNo(`conditions.${c.key}`)}
+            {c.history && get(a, `conditions.${c.key}`) === 'yes' && <>
+              {Area('Please explain briefly what happened and what you learned *', `conditions.${c.key}_detail`, { maxLength: 1000 })}
+              <p className="small muted" style={{ marginTop: -6 }}>A “yes” does not automatically end your application. We look at each situation individually.</p>
+            </>}
           </div>))}
       </>)}
 
@@ -179,6 +228,7 @@ export default function ApplyForm({ token, posting, initial, files: initialFiles
             <div className="row">{T('Agency / employer *', `refs.${i}.agency`, { maxLength: 120 })}{T('How long they supervised you', `refs.${i}.how_long`, { maxLength: 60 })}</div>
             <div className="row">{T('Email *', `refs.${i}.email`, { type: 'email', maxLength: 200 })}{T('Phone *', `refs.${i}.phone`, { type: 'tel', maxLength: 40 })}</div>
           </div>))}
+        {Sel('May we contact your current employer? *', 'refs_contact_current', CONTACT_CURRENT)}
       </>)}
 
       {sec('referral', false, <>
@@ -194,6 +244,7 @@ export default function ApplyForm({ token, posting, initial, files: initialFiles
         {['yes', 'unsure'].includes(get(a, 'questions.conflict')) && Area('Please explain briefly', 'questions.conflict_detail', { maxLength: 800 })}
         <p style={{ margin: '8px 0 4px' }}>Do you need an accommodation during the hiring process (for example, for the interview)?</p>
         {YesNo('questions.accommodation', [['skip', 'Prefer not to answer']])}
+        {get(a, 'questions.accommodation') === 'yes' && Area('What would help? (for example interview format, timing or accessibility)', 'questions.accommodation_detail', { maxLength: 600 })}
         <details style={{ marginTop: 10 }}><summary className="small"><strong>Optional: self-identification</strong> (only HR sees this; it is never used to decide)</summary>
           <p className="small muted">You can skip any question. No documents are asked for at this stage.</p>
           {Sel('Do you identify as First Nations, Métis or Inuit?', 'questions.selfid.indigenous', ['Yes', 'No', 'Prefer not to answer'])}
@@ -204,7 +255,7 @@ export default function ApplyForm({ token, posting, initial, files: initialFiles
       </>)}
 
       {sec('declaration', true, <>
-        <p>I confirm the information in this application is true and complete. I understand that false or missing information can end the hiring process, or my employment if I am hired. If I move forward, I consent to Evergreen Community Care contacting my references and doing a criminal record check and the MCFD / CLBC screening needed for this work.</p>
+        <p>I confirm the information in this application is true and complete. I understand that false or missing information can end the hiring process, or my employment if I am hired. If I move forward, I consent to Evergreen Community Care contacting my references and doing a criminal record check and the MCFD / CLBC screening needed for this work. I consent to Evergreen Community Care Inc. collecting and using my personal information to assess this application, in line with BC’s Personal Information Protection Act (PIPA).</p>
         {missing.length > 0 && <div className="message small"><strong>Still needed before you can send:</strong><ul>{missing.map((m) => <li key={m}>{m}</li>)}</ul></div>}
         <label>Type your full name to sign *<input value={sign} onChange={(e) => setSign(e.target.value)} placeholder={`${a.contact?.first ?? ''} ${a.contact?.last ?? ''}`.trim()} autoComplete="off" /></label>
         <div className="row" style={{ alignItems: 'center' }}>
