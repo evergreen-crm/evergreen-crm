@@ -20,8 +20,12 @@ export default async function Mar({ supabase, resident, canEdit, date }) {
   ]);
   const active = (meds ?? []).filter((m) => m.active);
   const stopped = (meds ?? []).filter((m) => !m.active);
-  const scheduled = active.filter((m) => !m.is_prn);
-  const prn = active.filter((m) => m.is_prn);
+  // Only doses that are due on this day: not before the start date or admission, not after the end date.
+  const notAdmitted = resident.admission_date && day < resident.admission_date;
+  const inRange = (m) => !notAdmitted && (!m.start_date || m.start_date <= day) && (!m.end_date || m.end_date >= day);
+  const later = active.filter((m) => m.start_date && m.start_date > day);
+  const scheduled = active.filter((m) => !m.is_prn && inRange(m));
+  const prn = active.filter((m) => m.is_prn && inRange(m));
   const now = day === today ? minutes(nowTime()) : day < today ? 24 * 60 : -1;
   const rec = (medId, time) => given?.find((g) => g.medication_id === medId && (g.scheduled_time ?? null) === (time ?? null));
   const base = `/residents/${resident.id}?tab=mar`;
@@ -48,6 +52,8 @@ export default async function Mar({ supabase, resident, canEdit, date }) {
         <div className={`stat ${late ? 'bad' : ''}`}><strong>{late}</strong><span>late (over 1 hour)</span></div>
       </div>
 
+      {notAdmitted && <p className="message">Not admitted yet — doses can be signed from the admission date, {fmtDate(resident.admission_date)}.</p>}
+      {!notAdmitted && later.length > 0 && <p className="muted small">Starting later: {later.map((m) => `${m.name} (from ${fmtDate(m.start_date)})`).join(', ')}.</p>}
       {doses.length === 0 && <p className="muted">No scheduled medications.</p>}
       {doses.length > 0 && (
         <table>

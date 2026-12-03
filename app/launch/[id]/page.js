@@ -207,7 +207,8 @@ export default async function LaunchPlan({ params, searchParams }) {
                         <form action={setChecklistItem} className="no-print">
                           <Hidden planId={id} tab={`checklist&f=${f}`} />
                           <input type="hidden" name="id" value={x.id} />
-                          <input name="note" placeholder={x.tag === 'BP' ? 'Note (optional)' : 'Note / reason if N/A'} />
+                          <input name="note" placeholder={x.tag === 'BP' ? 'Note (optional)' : x.file_path ? 'Note (optional)' : 'Proof: upload a file, or say where it is'} />
+                          {x.tag !== 'BP' && !x.file_path && <div className="muted small">MCFD and legal items need proof: a file, or a note on where the proof is (for example: “Site visit report from MCFD, emailed Feb 3”).</div>}
                           <button name="op" value="done" style={{ marginTop: 4 }}>✓ Done</button>{' '}
                           <button name="op" value="na" className="secondary">N/A</button>
                         </form>

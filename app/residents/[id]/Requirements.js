@@ -66,7 +66,7 @@ export default async function Requirements({ supabase, resident }) {
                             <option>Not started</option><option>In progress</option><option>Complete</option><option>N/A</option>
                           </select>
                           <input type="date" name="completed_on" defaultValue={rec?.completed_on ?? ''} title="Date completed" />
-                          <input name="notes" defaultValue={rec?.notes ?? ''} placeholder="Notes" />
+                          <input name="notes" defaultValue={rec?.notes ?? ''} placeholder="Proof when Complete (where it is, who signed)" />
                           <button className="secondary">Save</button>
                         </form>
                       </li>

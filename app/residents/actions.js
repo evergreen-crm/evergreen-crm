@@ -6,6 +6,7 @@ import { flushOutbox } from '@/lib/emailOutbox';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { requireUser } from '@/lib/auth';
+import { alwaysCritical } from '@/lib/incidents';
 
 const text = (formData, key) => {
   const v = formData.get(key);
@@ -37,7 +38,8 @@ export async function addIncident(formData) {
   const { supabase } = await requireUser(['admin', 'manager', 'staff']);
   const residentId = text(formData, 'resident_id');
   const physical = formData.get('physical_intervention') === 'on';
-  const cls = physical ? 'Critical' : (text(formData, 'incident_class') ?? 'Critical');
+  // Serious types are always critical (the database enforces this too: supabase/incident-safety.sql).
+  const cls = physical || alwaysCritical(text(formData, 'incident_type')) ? 'Critical' : (text(formData, 'incident_class') ?? 'Critical');
   const { error } = await supabase.from('incidents').insert({
     resident_id: residentId,
     home_id: text(formData, 'home_id'),
@@ -81,7 +83,7 @@ export async function updateIncident(formData) {
   if (step === 'written') patch.written_report_sent_on = text(formData, 'date');
   if (step === 'review') patch.internal_review_on = text(formData, 'date');
   if (step === 'family') patch.family_notified = true;
-  if (step === 'close') patch.status = 'Closed';
+  if (step === 'close') { patch.status = 'Closed'; patch.close_review = text(formData, 'close_review'); }
   if (step === 'reopen') patch.status = 'Open';
   // ✋ After-restraint steps (supabase/restraint-log.sql)
   const now = new Date().toISOString();

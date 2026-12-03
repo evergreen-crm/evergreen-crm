@@ -179,8 +179,9 @@ function ChecklistTab({ p, role, canHr }) {
                           <select name={dis ? undefined : `st_${it.k}`} defaultValue={s2} disabled={dis}>{ITEM_ST.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
                         </td>
                         <td>{it.exp && <>
-                          <input type="date" name={dis ? undefined : `exp_${it.k}`} defaultValue={v.exp ?? ''} disabled={dis} />
-                          {v.exp && d <= 60 && <div><span className={`badge ${d < 0 ? 'bad' : 'warn'}`}>{d < 0 ? 'Expired' : `${d} days left`}</span></div>}
+                          <input type="date" name={dis ? undefined : `exp_${it.k}`} defaultValue={v.exp ?? ''} disabled={dis} title={it.k === 'crc' ? 'Date of the check' : 'Expiry date'} />
+                          {it.k === 'crc' && <div className="muted small">Date of the check (valid 5 years)</div>}
+                          {v.exp && it.k !== 'crc' && d <= 60 && <div><span className={`badge ${d < 0 ? 'bad' : 'warn'}`}>{d < 0 ? 'Expired' : `${d} days left`}</span></div>}
                         </>}</td>
                         <td><input name={dis ? undefined : `note_${it.k}`} defaultValue={v.note ?? ''} disabled={dis}
                           placeholder={it.k === 'govid' ? "e.g. BC Driver's Licence sighted" : 'Note'} /></td>

@@ -47,6 +47,7 @@ export default async function Incidents({ supabase, resident, program, cls, open
             {INCIDENT_CLASSES.map((c, i) => (
               <label key={c.key} className="check"><input type="radio" name="incident_class" value={c.key} defaultChecked={i === 0} /> {c.label}</label>
             ))}
+            <p className="small muted" style={{ margin: '4px 0 0' }}>⚠️ Missing or unauthorized absence, abuse, serious injury, police, self-harm, restraint and similar types are always saved as critical, and leaders and on-call are alerted right away.</p>
           </fieldset>
           <label>A — What happened before (trigger / setting)<textarea name="antecedent" rows={2} /></label>
           <label>B — What happened (the incident or behaviour)<textarea name="description" rows={4} required /></label>
@@ -166,11 +167,27 @@ export default async function Incidents({ supabase, resident, program, cls, open
                 </li>
               </ul>
             )}
-            <form action={updateIncident} className="no-print">
-              <input type="hidden" name="id" value={inc.id} /><input type="hidden" name="resident_id" value={resident.id} />
-              <input type="hidden" name="step" value={inc.status === 'Open' ? 'close' : 'reopen'} />
-              <button className="link small">{inc.status === 'Open' ? 'Close incident' : 'Reopen'}</button>
-            </form>
+            {inc.close_review && <p className="small"><strong>Review notes:</strong> {inc.close_review}{inc.closed_at && <span className="muted"> · closed {fmtDate(inc.closed_at)}</span>}</p>}
+            {inc.status === 'Open' && lead && (
+              <details className="no-print">
+                <summary className="small">Review and close</summary>
+                <form action={updateIncident} className="stack">
+                  <input type="hidden" name="id" value={inc.id} /><input type="hidden" name="resident_id" value={resident.id} />
+                  <input type="hidden" name="step" value="close" />
+                  <label>Review notes (what was done, follow-up, any plan changes)<textarea name="close_review" rows={3} required /></label>
+                  {inc.is_critical && <p className="muted small">A critical incident can be closed once the funder was phoned, the written report was sent and the internal review is done.</p>}
+                  <button className="secondary">Close incident</button>
+                </form>
+              </details>
+            )}
+            {inc.status === 'Open' && !lead && <p className="muted small no-print">A Program Coordinator or Manager reviews and closes this incident.</p>}
+            {inc.status !== 'Open' && lead && (
+              <form action={updateIncident} className="no-print">
+                <input type="hidden" name="id" value={inc.id} /><input type="hidden" name="resident_id" value={resident.id} />
+                <input type="hidden" name="step" value="reopen" />
+                <button className="link small">Reopen</button>
+              </form>
+            )}
           </article>
         );
       })}

@@ -15,7 +15,7 @@ const back = (id, tab, m, ok) => redirect(`/hr/prescreen/${id}?tab=${tab}&${ok ?
 
 async function load(supabase, id) {
   const { data } = await supabase.from('prescreens')
-    .select('id, link_status, program, drives, gives_meds, lived_outside, items, interview, ref_checks, post, file_status').eq('id', id).maybeSingle();
+    .select('id, link_status, program, drives, gives_meds, lived_outside, items, interview, ref_checks, post, file_status, profile_id, application_no').eq('id', id).maybeSingle();
   return data;
 }
 
@@ -178,8 +178,14 @@ export async function saveChecklist(fd) {
     items[it.k] = next;
   }
   for (const k of Object.keys(items)) if (!ITEM_KEYS.has(k)) delete items[k];
+  if (items.crc?.st === 'ok' && !/^\d{4}-\d{2}-\d{2}$/.test(items.crc.exp ?? '')) back(id, 'checklist', 'Enter the date of the criminal record check before marking it Verified.');
   const { error } = await supabase.from('prescreens').update({ items }).eq('id', id);
   if (error) back(id, 'checklist', error.message);
+  // Already hired: put the verified criminal record check straight into the staff file.
+  if (p.profile_id && items.crc?.st === 'ok') {
+    const { crcFromChecklist } = await import('@/lib/hireFromPrescreen');
+    await crcFromChecklist(createAdminClient(), { userId: p.profile_id, items, appNo: p.application_no });
+  }
   revalidatePath('/hr/prescreen');
   back(id, 'checklist', 'Checklist saved.', true);
 }
