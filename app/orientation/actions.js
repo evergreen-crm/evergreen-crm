@@ -44,7 +44,7 @@ async function certificatePdf(supabase, p, signer) {
     `This certifies that ${person.full_name} completed the Evergreen New Staff Orientation (6 days, 33 paid hours), including every Evergreen Academy course and final quiz, and every in-person step.`,
     `Certificate number: ${c.certificate_no}`,
     ...days.map((d) => `Day ${d}: ` + (steps ?? []).filter((s) => s.day_number === d && s.kind !== 'lunch')
-      .map((s) => `${s.title} (${s.score ? `passed ${s.score}` : s.done_how?.replace('Signed off by ', 'signed: ') ?? 'done'}${s.done_at ? `, ${fmtDate(s.done_at.slice(0, 10))}` : ''})`).join('; ') + '.'),
+      .map((s) => `${s.title} (${s.score ? `passed ${s.score}` : s.done_how?.replace('Signed off by ', 'signed: ') ?? 'done'}${s.done_at ? `, ${fmtDate(s.done_at)}` : ''})`).join('; ') + '.'),
     `Final sign-off by ${signer}.`,
   ];
   return savePaperworkPdf({ person, kind: 'course', sourceId: c.training_id, title: 'Certificate: Evergreen New Staff Orientation', lines, at: c.completed_at });

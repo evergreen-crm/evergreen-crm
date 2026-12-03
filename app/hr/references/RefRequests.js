@@ -26,7 +26,7 @@ export default function RefRequests({ requests = [], back }) {
             </div>
             <p className="small" style={{ margin: '2px 0' }}>{[r.ref_title, r.ref_org, r.ref_relation].filter(Boolean).join(' · ')} · {r.ref_email}{r.ref_phone ? ` · ${r.ref_phone}` : ''}</p>
             <p className="muted small" style={{ margin: '2px 0' }}>
-              {r.sent_at ? `Emailed ${fmtDate(r.sent_at.slice(0, 10))}` : 'Not emailed'}{r.reminders ? ` · ${r.reminders} reminder${r.reminders > 1 ? 's' : ''}` : ''}{r.opened_at ? ` · opened ${fmtDate(r.opened_at.slice(0, 10))}` : ''}{r.completed_at ? ` · answered ${fmtDateTime(r.completed_at)}` : ''}{r.send_error ? ` · ${r.send_error}` : ''}
+              {r.sent_at ? `Emailed ${fmtDate(r.sent_at)}` : 'Not emailed'}{r.reminders ? ` · ${r.reminders} reminder${r.reminders > 1 ? 's' : ''}` : ''}{r.opened_at ? ` · opened ${fmtDate(r.opened_at)}` : ''}{r.completed_at ? ` · answered ${fmtDateTime(r.completed_at)}` : ''}{r.send_error ? ` · ${r.send_error}` : ''}
             </p>
             {r.status === 'Completed' ? (
               <details>

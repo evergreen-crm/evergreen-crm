@@ -44,7 +44,7 @@ export default async function EmploymentLetters({ searchParams }) {
           <thead><tr><th>Issued</th><th>Staff member</th><th>For</th><th>Code</th><th>Status</th><th /></tr></thead>
           <tbody>{mine.map((l) => (
             <tr key={l.id}>
-              <td className="small">{l.sent_at ? fmtDate(l.sent_at.slice(0, 10)) : '—'}</td>
+              <td className="small">{l.sent_at ? fmtDate(l.sent_at) : '—'}</td>
               <td>{l.person?.full_name}{hrOk && l.details?.issuedByRole ? <div className="small muted">by their {l.details.issuedByRole}</div> : null}</td>
               <td className="small">{PURPOSES[l.details?.purpose] ?? 'General'}{l.details?.includePay ? ' · pay shown' : ''}</td>
               <td><code>{l.verify_code}</code></td>

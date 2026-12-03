@@ -44,7 +44,7 @@ export default async function CourseVideos({ searchParams }) {
             <h2 style={{ marginBottom: 4 }}><Link href={r.href}>{r.title}</Link></h2>
             <p className="small" style={{ marginTop: 0 }}>
               {cur
-                ? <><span className="badge">Staff see v{cur.version_no}</span> {cur.source === 'link' ? 'OneDrive link' : cur.file_name} · {len(cur.seconds)} · added {fmtDate(cur.uploaded_at.slice(0, 10))}</>
+                ? <><span className="badge">Staff see v{cur.version_no}</span> {cur.source === 'link' ? 'OneDrive link' : cur.file_name} · {len(cur.seconds)} · added {fmtDate(cur.uploaded_at)}</>
                 : <span className="badge warn">No video yet: narrated slides</span>}
             </p>
             <VersionUpload courseKey={r.key} />
@@ -66,7 +66,7 @@ export default async function CourseVideos({ searchParams }) {
                   <tr key={v.id}>
                     <td><strong>v{v.version_no}</strong></td>
                     <td>{v.source === 'link' ? <a href={v.url} target="_blank" rel="noreferrer">OneDrive link</a> : v.file_name} <span className="muted">{[mb(v.size_bytes), len(v.seconds)].filter(Boolean).join(' · ')}</span></td>
-                    <td>{fmtDate(v.uploaded_at.slice(0, 10))}{v.who?.full_name ? ` · ${v.who.full_name}` : ''}</td>
+                    <td>{fmtDate(v.uploaded_at)}{v.who?.full_name ? ` · ${v.who.full_name}` : ''}</td>
                     <td>{v.notes ?? ''}</td>
                     <td>{v.is_current ? <span className="badge">Current</span> : (
                       <form action={useVersion}><input type="hidden" name="id" value={v.id} /><input type="hidden" name="course_key" value={r.key} />

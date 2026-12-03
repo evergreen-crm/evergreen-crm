@@ -29,7 +29,7 @@ export default async function ExternalCourse({ params }) {
         <div><h1>{c.title}</h1><p>{c.by} · {c.length} · {renew}</p></div>
       </div>
 
-      {pending && <p className="message">⏳ You sent this on {fmtDate(last.created_at.slice(0, 10))}. It’s waiting for your manager to verify — then the course is complete.</p>}
+      {pending && <p className="message">⏳ You sent this on {fmtDate(last.created_at)}. It’s waiting for your manager to verify — then the course is complete.</p>}
       {done && <p className={`message ${soon ? '' : 'ok'}`}>{soon ? '⏰' : '✅'} Complete — verified. Completed {fmtDate(last.completed_on)}{last.expires_on ? <> · <strong>renew by {fmtDate(last.expires_on)}</strong></> : ' · no renewal needed'}.{soon ? ' Renewal is due soon — take it again and upload the new certificate.' : ''}</p>}
       {expired && <p className="message">⚠️ Expired on {fmtDate(last.expires_on)}. Take the course again and upload your new certificate.</p>}
 

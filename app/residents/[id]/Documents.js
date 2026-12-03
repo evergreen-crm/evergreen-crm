@@ -27,7 +27,7 @@ export default async function Documents({ supabase, resident, canEdit }) {
                 <td>{links[d.file_path] ? <a href={links[d.file_path]} target="_blank" rel="noreferrer">{d.title}</a> : d.title}
                   <div className="muted small">{size(d.file_size)}</div></td>
                 <td>{d.category ?? '—'}</td>
-                <td>{fmtDate(d.created_at.slice(0, 10))}<div className="muted small">{d.profiles?.full_name}</div></td>
+                <td>{fmtDate(d.created_at)}<div className="muted small">{d.profiles?.full_name}</div></td>
                 {canEdit && (
                   <td>
                     <form action={deleteDocument}>

@@ -41,10 +41,10 @@ export default async function QaSuggestions({ searchParams }) {
             <section key={g.id} id={`g-${g.id}`} className={`card qa-std qa-std-${g.status === 'New' ? 'red' : g.status === 'Reviewing' ? 'yellow' : 'green'}`}>
               <div className="title-row">
                 <strong>{kindIcon(g.kind)} {g.kind}</strong>
-                <span className="small muted">{fmtDate(g.created_at.slice(0, 10))} · {g.anonymous ? 'sent without a name' : g.sender?.full_name ?? '—'}{g.home?.name ? ` · ${g.home.name}` : ''}</span>
+                <span className="small muted">{fmtDate(g.created_at)} · {g.anonymous ? 'sent without a name' : g.sender?.full_name ?? '—'}{g.home?.name ? ` · ${g.home.name}` : ''}</span>
               </div>
               <p style={{ whiteSpace: 'pre-wrap', margin: '6px 0' }}>{g.message}</p>
-              {g.response && <p className="small"><strong>Answer</strong> ({g.answerer?.full_name ?? '—'}{g.responded_at ? `, ${fmtDate(g.responded_at.slice(0, 10))}` : ''}): {g.response}</p>}
+              {g.response && <p className="small"><strong>Answer</strong> ({g.answerer?.full_name ?? '—'}{g.responded_at ? `, ${fmtDate(g.responded_at)}` : ''}): {g.response}</p>}
               {g.action_id && <p className="small"><Link href={`/action-items/${g.action_id}`}>Improvement action →</Link></p>}
               <form action={answerSuggestion} className="qa-std-form no-print">
                 <input type="hidden" name="id" value={g.id} />

@@ -37,7 +37,7 @@ export default async function OrientationCourse({ searchParams }) {
       </div>
 
       {best && (
-        <p className="message ok">✅ You passed on {fmtDate(best.created_at.slice(0, 10))} with {best.score}/{best.total}. It’s in your training record — your manager verifies it and issues the certificate.</p>
+        <p className="message ok">✅ You passed on {fmtDate(best.created_at)} with {best.score}/{best.total}. It’s in your training record — your manager verifies it and issues the certificate.</p>
       )}
 
       {showVideo
@@ -56,7 +56,7 @@ export default async function OrientationCourse({ searchParams }) {
             <thead><tr><th>Date</th><th>Score</th><th>Result</th></tr></thead>
             <tbody>
               {mine.map((a) => (
-                <tr key={a.id}><td>{fmtDate(a.created_at.slice(0, 10))}</td><td>{a.score}/{a.total} ({Math.round((a.score / a.total) * 100)}%)</td>
+                <tr key={a.id}><td>{fmtDate(a.created_at)}</td><td>{a.score}/{a.total} ({Math.round((a.score / a.total) * 100)}%)</td>
                   <td>{a.passed ? <span className="badge">Passed</span> : <span className="badge warn">Try again</span>}</td></tr>
               ))}
             </tbody>
@@ -72,7 +72,7 @@ export default async function OrientationCourse({ searchParams }) {
               <thead><tr><th>Staff</th><th>Date</th><th>Score</th><th>Result</th></tr></thead>
               <tbody>
                 {recent.map((a) => (
-                  <tr key={a.id}><td>{a.person?.full_name ?? '—'}</td><td>{fmtDate(a.created_at.slice(0, 10))}</td><td>{a.score}/{a.total}</td>
+                  <tr key={a.id}><td>{a.person?.full_name ?? '—'}</td><td>{fmtDate(a.created_at)}</td><td>{a.score}/{a.total}</td>
                     <td>{a.passed ? <span className="badge">Passed</span> : <span className="badge warn">Not passed</span>}</td></tr>
                 ))}
               </tbody>

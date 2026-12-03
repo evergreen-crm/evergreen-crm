@@ -42,7 +42,7 @@ export default async function AskPage({ searchParams }) {
       {(mine.data ?? []).length > 0 && (
         <section className="card">
           <h2 style={{ marginTop: 0 }}>My recent questions</h2>
-          <ul className="list compact">{mine.data.map((a) => <li key={a.id}><span className="small">{a.question}</span><span className="muted small">{fmtDate(a.created_at.slice(0, 10))}{a.found === false ? ' · not found' : ''}</span></li>)}</ul>
+          <ul className="list compact">{mine.data.map((a) => <li key={a.id}><span className="small">{a.question}</span><span className="muted small">{fmtDate(a.created_at)}{a.found === false ? ' · not found' : ''}</span></li>)}</ul>
         </section>
       )}
 
@@ -54,9 +54,9 @@ export default async function AskPage({ searchParams }) {
           {(idx.data ?? []).filter((x) => x.note).length > 0 && <p className="small bad-text">Not readable: {(idx.data ?? []).filter((x) => x.note).length} file(s) — usually a scanned PDF with no text. Upload a text PDF to fix it.</p>}
           <h3>Questions with no answer in the policies ({notFound.length})</h3>
           <p className="muted small">These may show a gap in a policy or the training.</p>
-          <ul className="list compact">{notFound.slice(0, 20).map((a) => <li key={a.id}><span className="small">{a.question}</span><span className="muted small">{a.who?.full_name ?? ''} · {fmtDate(a.created_at.slice(0, 10))}</span></li>)}</ul>
+          <ul className="list compact">{notFound.slice(0, 20).map((a) => <li key={a.id}><span className="small">{a.question}</span><span className="muted small">{a.who?.full_name ?? ''} · {fmtDate(a.created_at)}</span></li>)}</ul>
           <h3>Recent questions</h3>
-          <ul className="list compact">{(all.data ?? []).slice(0, 30).map((a) => <li key={a.id}><span className="small">{a.question}</span><span className="muted small">{a.who?.full_name ?? ''} · {fmtDate(a.created_at.slice(0, 10))}{a.helpful === true ? ' · 👍' : a.helpful === false ? ' · 👎' : ''}</span></li>)}</ul>
+          <ul className="list compact">{(all.data ?? []).slice(0, 30).map((a) => <li key={a.id}><span className="small">{a.question}</span><span className="muted small">{a.who?.full_name ?? ''} · {fmtDate(a.created_at)}{a.helpful === true ? ' · 👍' : a.helpful === false ? ' · 👎' : ''}</span></li>)}</ul>
         </section>
       )}
     </main>

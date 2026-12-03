@@ -68,7 +68,7 @@ export default async function SignList({ searchParams }) {
               return (
                 <li key={m.id}>
                   <Link href={`/sign/${r.id}`}><strong>{r.title}</strong></Link>
-                  <span className="muted small"> · {r.category} · from {r.sender?.full_name ?? '—'} · sent {fmtDate(r.created_at.slice(0, 10))}</span>
+                  <span className="muted small"> · {r.category} · from {r.sender?.full_name ?? '—'} · sent {fmtDate(r.created_at)}</span>
                   {r.due_date && <span className={`badge ${late ? 'bad' : 'warn'}`}> {late ? 'Overdue — was due' : 'Due'} {fmtDate(r.due_date)}</span>}
                 </li>
               );
@@ -132,7 +132,7 @@ export default async function SignList({ searchParams }) {
                   return (
                     <tr key={r.id}>
                       <td><Link href={`/sign/${r.id}`}><strong>{r.title}</strong></Link><br /><span className="muted small">{r.category}{r.created_by !== profile.id ? ` · by ${r.sender?.full_name ?? '—'}` : ''}{all ? ` · ${r.home?.name ?? 'Head office'}` : ''}</span></td>
-                      <td className="small">{fmtDate(r.created_at.slice(0, 10))}{r.due_date ? <><br /><span className={r.status === 'Open' && r.due_date < today ? 'bad-text' : 'muted'}>due {fmtDate(r.due_date)}</span></> : null}</td>
+                      <td className="small">{fmtDate(r.created_at)}{r.due_date ? <><br /><span className={r.status === 'Open' && r.due_date < today ? 'bad-text' : 'muted'}>due {fmtDate(r.due_date)}</span></> : null}</td>
                       <td className="small">{signed} of {ss.length}{declined ? <> · <span className="bad-text">{declined} declined</span></> : null}
                         {r.status === 'Open' && waitingNames.length > 0 && <><br /><span className="muted">Waiting: {waitingNames.slice(0, 4).join(', ')}{waitingNames.length > 4 ? ` +${waitingNames.length - 4}` : ''}</span></>}</td>
                       <td><span className={`badge ${REQUEST_BADGE[r.status] ?? ''}`}>{r.status === 'Open' ? 'Waiting' : r.status === 'Complete' ? 'Done' : 'Cancelled'}</span></td>

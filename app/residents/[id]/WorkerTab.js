@@ -88,7 +88,7 @@ export default async function WorkerTab({ supabase, resident, user, msg }) {
       {ended.length > 0 && (
         <details className="card">
           <summary className="small">Past social workers ({ended.length})</summary>
-          <ul className="small">{ended.map((r) => <li key={r.id}>{r.person?.full_name} · {r.worker_role}, {r.org} · {fmtDate(r.granted_at.slice(0, 10))} to {fmtDate(r.ended_at.slice(0, 10))}{r.ender?.full_name ? ` (ended by ${r.ender.full_name}` : ''}{r.end_reason ? `: ${r.end_reason}` : ''}{r.ender?.full_name ? ')' : ''}</li>)}</ul>
+          <ul className="small">{ended.map((r) => <li key={r.id}>{r.person?.full_name} · {r.worker_role}, {r.org} · {fmtDate(r.granted_at)} to {fmtDate(r.ended_at)}{r.ender?.full_name ? ` (ended by ${r.ender.full_name}` : ''}{r.end_reason ? `: ${r.end_reason}` : ''}{r.ender?.full_name ? ')' : ''}</li>)}</ul>
         </details>
       )}
     </section>

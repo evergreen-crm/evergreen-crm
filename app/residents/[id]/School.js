@@ -132,7 +132,7 @@ export default async function School({ supabase, resident, canManage, print = fa
       {!(reports ?? []).length ? <p className="muted small">Nothing uploaded yet.</p> : (
         <ul>{reports.map((r) => (
           <li key={r.id}>{urls[r.file_path] ? <a href={urls[r.file_path]} target="_blank" rel="noreferrer">{r.title}</a> : r.title}
-            <span className="small muted"> · {fmtDate(r.created_at.slice(0, 10))}</span></li>
+            <span className="small muted"> · {fmtDate(r.created_at)}</span></li>
         ))}</ul>
       )}
       {!print && <div className="no-print"><p className="small muted">Name the file clearly, e.g. “Report card – Term 1 2026–27” or “IEP – Oct 2026”.</p><DocUpload homeId={resident.home_id} residentId={resident.id} categories={[SCHOOL_DOC]} /></div>}

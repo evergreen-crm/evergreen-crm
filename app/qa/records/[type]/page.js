@@ -94,7 +94,7 @@ export default async function QaRecordType({ params, searchParams }) {
                         <dl className="small">
                           {shortFields.filter((f) => r.data?.[f.name] !== undefined && r.data?.[f.name] !== '').map((f) => <div key={f.name}><dt>{f.label}</dt><dd>{f.type === 'date' ? fmtDate(r.data[f.name]) : String(r.data[f.name])}</dd></div>)}
                           {longFields.filter((f) => r.data?.[f.name]).map((f) => <div key={f.name}><dt>{f.label}</dt><dd style={{ whiteSpace: 'pre-wrap' }}>{r.data[f.name]}</dd></div>)}
-                          <div><dt>Entered by</dt><dd>{r.author?.full_name ?? '—'}{r.updated_at ? ` · edited ${fmtDate(r.updated_at.slice(0, 10))}` : ''}</dd></div>
+                          <div><dt>Entered by</dt><dd>{r.author?.full_name ?? '—'}{r.updated_at ? ` · edited ${fmtDate(r.updated_at)}` : ''}</dd></div>
                         </dl>
                       </details>
                     </td>
