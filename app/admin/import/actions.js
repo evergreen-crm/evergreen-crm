@@ -96,6 +96,17 @@ async function addOne(admin, mine, me, p, sendOffers) {
     notes.push(te ? 'Certificates not saved: ' + te.message : `${p.certs.length} certificate${p.certs.length === 1 ? '' : 's'} added (to verify)`);
   }
 
+  // Onboarding, training plan, 6-day orientation and probation reviews, as for a single hire (mock opening, Dec 3 2026:
+  // imported staff got none of these).
+  if (!de && p.position && /^\d{4}-\d{2}-\d{2}$/.test(p.hire_date ?? '') && role !== 'family') {
+    const { createOnboarding } = await import('@/lib/onboardingStart');
+    const program = ['MCFD', 'CLBC'].includes(p.program) ? p.program : 'Both';
+    const onb = await createOnboarding(admin, { profileId: userId, hire: p.hire_date, program, sentBy: me.id });
+    notes.push(onb.error ? `Onboarding not started (${onb.error})` : 'Onboarding and orientation started');
+    const { error: pre } = await admin.from('staff_probation').insert({ staff_id: userId, hire_date: p.hire_date, position: p.position });
+    if (!pre) notes.push('Probation reviews booked');
+  }
+
   const jobComplete = p.position && p.employment_type && p.hire_date;
   if (!de && jobComplete && sendOffers) {
     const { data: offer, error: oe } = await mine.rpc('auto_offer', { p_profile: userId });
