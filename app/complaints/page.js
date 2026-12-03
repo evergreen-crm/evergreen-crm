@@ -65,11 +65,11 @@ export default async function Complaints({ searchParams }) {
             <section key={c.id} id={`c-${c.id}`} className={`card qa-std qa-std-${colour(c.step)}`}>
               <div className="title-row">
                 <strong>{c.complaint_no} · {c.step}</strong>
-                <span className="small muted">{fmtDate(c.received_at.slice(0, 10))} · {c.channel ?? '—'}{c.from_who ? ` · from ${c.from_who}` : ''}{c.resident ? ` · about ${c.resident.preferred_name || c.resident.first_name}` : ''}{c.home?.name ? ` · ${c.home.name}` : ''} · logged by {c.receiver?.full_name ?? '—'}</span>
+                <span className="small muted">{fmtDate(c.received_at)} · {c.channel ?? '—'}{c.from_who ? ` · from ${c.from_who}` : ''}{c.resident ? ` · about ${c.resident.preferred_name || c.resident.first_name}` : ''}{c.home?.name ? ` · ${c.home.name}` : ''} · logged by {c.receiver?.full_name ?? '—'}</span>
               </div>
               {c.about && <p className="small"><strong>About staff member:</strong> {c.about.full_name} — handled by the level above; they cannot see this complaint.</p>}
               <p style={{ whiteSpace: 'pre-wrap', margin: '6px 0' }}>{c.summary}</p>
-              <p className="small muted">Acknowledged: {c.acknowledged_at ? fmtDate(c.acknowledged_at.slice(0, 10)) : 'not yet'} · Closed: {c.resolved_at ? fmtDate(c.resolved_at.slice(0, 10)) : 'open'}{c.follow_up_on ? ` · Follow-up: ${fmtDate(c.follow_up_on)}${c.follow_up_on < today ? ' (due)' : ''}` : ''}{c.satisfied != null ? ` · Satisfied: ${c.satisfied ? 'yes' : 'no'}` : ''}</p>
+              <p className="small muted">Acknowledged: {c.acknowledged_at ? fmtDate(c.acknowledged_at) : 'not yet'} · Closed: {c.resolved_at ? fmtDate(c.resolved_at) : 'open'}{c.follow_up_on ? ` · Follow-up: ${fmtDate(c.follow_up_on)}${c.follow_up_on < today ? ' (due)' : ''}` : ''}{c.satisfied != null ? ` · Satisfied: ${c.satisfied ? 'yes' : 'no'}` : ''}</p>
 
               <h3 className="small" style={{ marginBottom: 4 }}>Steps taken ({steps.length})</h3>
               {steps.length ? (

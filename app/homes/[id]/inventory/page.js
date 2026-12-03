@@ -117,7 +117,7 @@ export default async function InventoryRegister({ params, searchParams }) {
         {items?.map((i) => (
           <details key={i.id} style={{ borderTop: '1px solid var(--line, #ddd)', padding: '10px 0' }}>
             <summary>
-              <strong>{i.item}</strong> <span className="small muted">· {i.category} · {i.status} · added {fmtDate(i.created_at.slice(0, 10))}</span>
+              <strong>{i.item}</strong> <span className="small muted">· {i.category} · {i.status} · added {fmtDate(i.created_at)}</span>
             </summary>
             <dl className="small" style={{ display: 'grid', gridTemplateColumns: 'max-content 1fr', gap: '4px 12px', margin: '8px 0' }}>
               <dt>SKU</dt><dd>{i.sku || '—'}</dd>

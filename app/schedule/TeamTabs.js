@@ -342,7 +342,7 @@ export async function TeamsTab({ supabase, profile, homeId }) {
         </form>
         {(changes.data ?? []).length > 0 && (
           <details className="small"><summary>Staffing history</summary>
-            <ul className="list compact">{(changes.data ?? []).map((c) => <li key={c.id}><span>From {fmtDate(c.from_date)}: {c.staff_day} / {c.staff_evening} / {c.staff_night}{c.staff_peak ? ` + ${c.staff_peak} (3–7)` : ''}{c.note ? ` — ${c.note}` : ''}</span><span className="muted">{c.who?.full_name ?? ''} · {fmtDate(c.created_at.slice(0, 10))}</span></li>)}</ul>
+            <ul className="list compact">{(changes.data ?? []).map((c) => <li key={c.id}><span>From {fmtDate(c.from_date)}: {c.staff_day} / {c.staff_evening} / {c.staff_night}{c.staff_peak ? ` + ${c.staff_peak} (3–7)` : ''}{c.note ? ` — ${c.note}` : ''}</span><span className="muted">{c.who?.full_name ?? ''} · {fmtDate(c.created_at)}</span></li>)}</ul>
           </details>
         )}
       </section>

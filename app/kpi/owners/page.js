@@ -69,7 +69,7 @@ export default async function KpiOwners({ searchParams }) {
                             </select>
                           ) : (r?.owner_id ? pName[r.owner_id] ?? '—' : <span className="muted">Not assigned</span>)}
                         </td>
-                        <td className="small muted">{r?.owner_id ? `${fmtDate(r.assigned_at.slice(0, 10))}${r.assigned_by ? ` by ${pName[r.assigned_by] ?? '—'}` : ''}` : ''}</td>
+                        <td className="small muted">{r?.owner_id ? `${fmtDate(r.assigned_at)}${r.assigned_by ? ` by ${pName[r.assigned_by] ?? '—'}` : ''}` : ''}</td>
                       </tr>
                     );
                   })}

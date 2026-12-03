@@ -88,7 +88,7 @@ export default async function PrescreenFile({ params, searchParams }) {
 
 async function LinkTab({ p, canHr, sender }) {
   const url = `${await siteOrigin()}/f/prescreen/${p.token}`;
-  const expired = !['Submitted', 'Cancelled'].includes(p.link_status) && daysUntil(p.expires_at?.slice(0, 10)) < 0;
+  const expired = !['Submitted', 'Cancelled'].includes(p.link_status) && daysUntil(p.expires_at) < 0;
   const codesReady = emailReady() && !!(process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY);
   if (p.link_status === 'Submitted') return (
     <section className="card"><h2>✓ Prescreen signed</h2>
@@ -100,7 +100,7 @@ async function LinkTab({ p, canHr, sender }) {
       <p>Status: <span className={`badge ${expired || p.link_status === 'Cancelled' ? 'bad' : 'warn'}`}>{expired ? 'Expired' : p.link_status}</span>
         {p.opened_at && <span className="muted small"> · opened {fmtDateTime(p.opened_at)}</span>}
         {p.verified_at && <span className="muted small"> · email code confirmed {fmtDateTime(p.verified_at)}</span>}
-        <span className="muted small"> · works until {fmtDate(p.expires_at?.slice(0, 10))}</span>
+        <span className="muted small"> · works until {fmtDate(p.expires_at)}</span>
         {p.require_code && p.email && ' · 🔒 email code'}</p>
       {p.link_emailed_at && <p className="message ok small">📧 The portal emailed the link to {p.link_emailed_to} on {fmtDateTime(p.link_emailed_at)}.</p>}
       {p.reminders_sent > 0 && <p className="small muted">📨 Reminder{p.reminders_sent > 1 ? 's' : ''} sent: {p.reminders_sent} of 2 · last {fmtDateTime(p.last_reminded_at)}</p>}
@@ -349,7 +349,7 @@ async function HireCard({ p, supabase, role, clr }) {
     const oriText = !ori ? '' : ori.complete ? `✅ Orientation complete (certificate ${ori.certificate_no})` : ori.active ? `🧭 Orientation: ${ori.done ?? 0} of ${ori.total ?? 0} steps done (day ${ori.day ?? 1})` : '🧭 Orientation not started yet';
     return (
       <section className="card no-print" style={{ borderLeft: '4px solid #0b5a34' }}>
-        <strong>💼 Hired{p.hired_at ? ` ${fmtDate(p.hired_at.slice(0, 10))}` : ''}</strong>{person?.full_name ? ` · ${person.full_name}` : ''}
+        <strong>💼 Hired{p.hired_at ? ` ${fmtDate(p.hired_at)}` : ''}</strong>{person?.full_name ? ` · ${person.full_name}` : ''}
         <p className="small" style={{ margin: '6px 0' }}>{oriText}</p>
         <p className="small" style={{ margin: 0 }}><Link href={`/hr/${p.profile_id}`}>Staff file</Link> · <Link href={`/hr/${p.profile_id}/onboarding`}>Onboarding &amp; training plan</Link> · <Link href="/orientation/team">Orientation team view</Link></p>
         {clr !== 'green' && <p className="small" style={{ margin: '6px 0 0' }}>⚠️ Still {CLEARANCE[clr].label}: no shift with people in care until every screening item is cleared.</p>}

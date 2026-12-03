@@ -32,7 +32,7 @@ export default async function HrPosting({ params, searchParams }) {
     <main>
       <p><Link href="/hr/jobs">← Jobs &amp; applications</Link></p>
       <h1>{p.title}</h1>
-      <p className="muted">Job ID <strong>{p.job_id}</strong> · <span className={`badge${p.status === 'Open' ? '' : ' warn'}`}>{p.status}</span>{p.published_at ? ` · published ${fmtDate(p.published_at.slice(0, 10))} by ${p.by?.full_name ?? '—'}` : ''}{p.status === 'Open' && <> · <Link href={`/jobs/${p.job_id}`}>See it on the Careers page</Link></>}</p>
+      <p className="muted">Job ID <strong>{p.job_id}</strong> · <span className={`badge${p.status === 'Open' ? '' : ' warn'}`}>{p.status}</span>{p.published_at ? ` · published ${fmtDate(p.published_at)} by ${p.by?.full_name ?? '—'}` : ''}{p.status === 'Open' && <> · <Link href={`/jobs/${p.job_id}`}>See it on the Careers page</Link></>}</p>
       {sp.ok && <p className="message ok">{sp.ok}</p>}
       {sp.error && <p className="message">{sp.error}</p>}
 
@@ -56,7 +56,7 @@ export default async function HrPosting({ params, searchParams }) {
           <tbody>{list.map((a) => (
             <tr key={a.id}>
               <td><Link href={`/hr/jobs/application/${a.id}`}>{a.first_name} {a.last_name}</Link><div className="muted small">{a.application_no ? `${a.application_no} · ` : ''}{a.email}</div></td>
-              <td className="small">{a.submitted_at ? fmtDate(a.submitted_at.slice(0, 10)) : '—'}{a.status === 'Draft' && a.reminders_sent > 0 && <div className="muted">📨 {a.reminders_sent} reminder{a.reminders_sent > 1 ? 's' : ''} · last {fmtDate(a.last_reminded_at.slice(0, 10))}</div>}</td>
+              <td className="small">{a.submitted_at ? fmtDate(a.submitted_at) : '—'}{a.status === 'Draft' && a.reminders_sent > 0 && <div className="muted">📨 {a.reminders_sent} reminder{a.reminders_sent > 1 ? 's' : ''} · last {fmtDate(a.last_reminded_at)}</div>}</td>
               <td><span className="badge">{a.status}</span></td>
               <td className="small">{['youth', 'adults', 'complex'].map((k) => a.answers?.experience?.[k] ? `${a.answers.experience[k]} y ${k}` : null).filter(Boolean).join(' · ') || '—'}<div className="muted">{a.answers?.education_highest ?? ''}</div></td>
               <td className="small">{a.flags?.length ? <span className="badge warn">{a.flags.length} to check</span> : '—'}</td>

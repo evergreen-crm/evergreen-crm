@@ -59,7 +59,7 @@ export default async function NoticeBoard({ supabase, profile, userId, homeId = 
             <li key={p.id} className={`notice ${pr.cls} ${p.pinned ? 'pinned' : ''}`}>
               <div className="notice-head">
                 <strong>{pr.dot} {p.title}</strong>
-                <span className="muted small">{p.pinned && '📍 Pinned · '}{p.home_id ? p.homes?.name ?? 'House' : 'All houses'} · {p.author?.full_name ?? 'Staff'} · {fmtDate(p.created_at.slice(0, 10))}{p.expires_on && ` · until ${fmtDate(p.expires_on)}`}</span>
+                <span className="muted small">{p.pinned && '📍 Pinned · '}{p.home_id ? p.homes?.name ?? 'House' : 'All houses'} · {p.author?.full_name ?? 'Staff'} · {fmtDate(p.created_at)}{p.expires_on && ` · until ${fmtDate(p.expires_on)}`}</span>
               </div>
               {p.body && <Body text={p.body} />}
               <div className="row small no-print" style={{ alignItems: 'center', gap: 8 }}>

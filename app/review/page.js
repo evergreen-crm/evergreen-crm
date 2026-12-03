@@ -69,7 +69,7 @@ export default async function MonthlyReview({ searchParams }) {
       {done ? (
         <section className="card"><h2 style={{ marginTop: 0 }}>✅ Your review for {monthName(month)}</h2>
           <p className="small"><strong>Went well:</strong> {done.went_well ?? '—'}</p><p className="small"><strong>Concerns:</strong> {done.concerns ?? '—'}</p><p className="small"><strong>What we will do:</strong> {done.actions ?? '—'}</p>
-          <p className="muted small">Saved {fmtDate(done.created_at.slice(0, 10))}</p></section>
+          <p className="muted small">Saved {fmtDate(done.created_at)}</p></section>
       ) : (
         <form action={saveReview} className="card">
           <h2 style={{ marginTop: 0 }}>Write your review</h2>

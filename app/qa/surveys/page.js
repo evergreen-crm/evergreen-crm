@@ -173,7 +173,7 @@ export default async function QaSurveys({ searchParams }) {
         {!concerns.length ? <p className="muted small">None. 👍</p> : (
           <table className="qa-table"><thead><tr><th>When</th><th>Survey</th><th>House</th><th>Score</th><th>Follow-up</th></tr></thead>
             <tbody>{concerns.map((s) => (
-              <tr key={s.id}><td className="small">{fmtDate(s.completed_at.slice(0, 10))}</td><td>{SURVEYS[s.survey_key].audience}{s.answers?.safe === 'no' ? <span className="badge bad"> safety: no</span> : null}</td>
+              <tr key={s.id}><td className="small">{fmtDate(s.completed_at)}</td><td>{SURVEYS[s.survey_key].audience}{s.answers?.safe === 'no' ? <span className="badge bad"> safety: no</span> : null}</td>
                 <td className="small">{homeName[s.home_id] ?? '—'}</td><td className="qa-cell qa-red">{s.score ?? '—'}</td>
                 <td className="small">{s.followup_id ? <Link href={`/action-items/${s.followup_id}`}>Open action</Link> : '—'}</td></tr>
             ))}</tbody></table>
@@ -183,7 +183,7 @@ export default async function QaSurveys({ searchParams }) {
       {comments.length > 0 && (
         <section className="card">
           <h2 style={{ marginTop: 0 }}>Comments</h2>
-          <ul className="small">{comments.map((s) => <li key={s.id} style={{ marginBottom: 6 }}>“{s.comments}” <span className="muted">— {SURVEYS[s.survey_key].audience}{homeName[s.home_id] ? `, ${homeName[s.home_id]}` : ''}, {fmtDate(s.completed_at.slice(0, 10))}</span></li>)}</ul>
+          <ul className="small">{comments.map((s) => <li key={s.id} style={{ marginBottom: 6 }}>“{s.comments}” <span className="muted">— {SURVEYS[s.survey_key].audience}{homeName[s.home_id] ? `, ${homeName[s.home_id]}` : ''}, {fmtDate(s.completed_at)}</span></li>)}</ul>
           <p className="muted small">Staff and new-hire comments are shown without names.</p>
         </section>
       )}
@@ -191,7 +191,7 @@ export default async function QaSurveys({ searchParams }) {
       {waitingYouth.length > 0 && (
         <section className="card">
           <h2 style={{ marginTop: 0 }}>Youth surveys waiting (in person)</h2>
-          <ul className="small">{waitingYouth.map((s) => <li key={s.id}><Link href={`/surveys/${s.id}`}>{s.recipient_name}</Link> — {s.reason}, {homeName[s.home_id] ?? '—'} · since {fmtDate(s.created_at.slice(0, 10))}</li>)}</ul>
+          <ul className="small">{waitingYouth.map((s) => <li key={s.id}><Link href={`/surveys/${s.id}`}>{s.recipient_name}</Link> — {s.reason}, {homeName[s.home_id] ?? '—'} · since {fmtDate(s.created_at)}</li>)}</ul>
         </section>
       )}
 

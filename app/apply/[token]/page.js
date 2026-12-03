@@ -39,7 +39,7 @@ export default async function Apply({ params, searchParams }) {
       ) : (
         <section className="card">
           <h2 style={{ marginTop: 0 }}>Status: {APPLICANT_STATUS[app.status] ?? app.status}</h2>
-          <p>Thank you, {app.first_name}. Your application was sent on {fmtDate(app.submitted_at?.slice(0, 10))}{app.status === 'Withdrawn' ? ' and has been withdrawn' : ''}.</p>
+          <p>Thank you, {app.first_name}. Your application was sent on {fmtDate(app.submitted_at)}{app.status === 'Withdrawn' ? ' and has been withdrawn' : ''}.</p>
           {!['Hired', 'Not selected', 'Withdrawn'].includes(app.status) && <p className="small">HR contacts you by your preferred contact method if you move to the next step. You can come back to this link at any time to see the status.</p>}
           {!['Hired', 'Not selected', 'Withdrawn'].includes(app.status) && <Withdraw token={token} />}
         </section>

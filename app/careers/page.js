@@ -115,7 +115,7 @@ export default async function Careers({ searchParams }) {
           <table>
             <thead><tr><th>Requested</th><th>To</th><th>Status</th><th>Decided</th></tr></thead>
             <tbody>{mine.map((p) => (
-              <tr key={p.id}><td>{fmtDate(p.created_at.slice(0, 10))}</td><td>Step {p.to_step}: {step(p.to_step)?.title}</td><td>{p.status}</td><td>{p.decided_on ? fmtDate(p.decided_on) : '—'}</td></tr>))}
+              <tr key={p.id}><td>{fmtDate(p.created_at)}</td><td>Step {p.to_step}: {step(p.to_step)?.title}</td><td>{p.status}</td><td>{p.decided_on ? fmtDate(p.decided_on) : '—'}</td></tr>))}
             </tbody>
           </table>
         </>

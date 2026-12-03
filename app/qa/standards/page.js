@@ -98,12 +98,12 @@ export default async function QaStandards({ searchParams }) {
                   <strong>{s.code === a ? 'Whole section' : s.code} {s.code !== a && <span>— {s.title}</span>}</strong>
                   <span className={`badge ${TONE[s.status] === 'green' ? '' : TONE[s.status] === 'red' ? 'bad' : 'warn'}`}>{s.status}</span>
                 </div>
-                <p className="small muted" style={{ margin: '2px 0 6px' }}>Owner: {s.owner?.full_name ?? '—'} · Due: {s.due_date ? <span className={s.due_date < today && s.status !== 'Met' ? 'bad-text' : ''}>{fmtDate(s.due_date)}</span> : '—'} · Updated {fmtDate(s.updated_at.slice(0, 10))}</p>
+                <p className="small muted" style={{ margin: '2px 0 6px' }}>Owner: {s.owner?.full_name ?? '—'} · Due: {s.due_date ? <span className={s.due_date < today && s.status !== 'Met' ? 'bad-text' : ''}>{fmtDate(s.due_date)}</span> : '—'} · Updated {fmtDate(s.updated_at)}</p>
                 {s.notes && <p className="small" style={{ whiteSpace: 'pre-wrap' }}>{s.notes}</p>}
                 <ul className="small">
                   {evid.map((e) => (
                     <li key={e.id}>📎 {e.link ? <Link href={e.link} target={e.link.startsWith('http') ? '_blank' : undefined}>{e.title}</Link> : signed[e.id] ? <a href={signed[e.id]} target="_blank" rel="noreferrer">{e.title}</a> : e.title}
-                      <span className="muted"> · {e.adder?.full_name ?? ''} {fmtDate(e.added_at.slice(0, 10))}</span>
+                      <span className="muted"> · {e.adder?.full_name ?? ''} {fmtDate(e.added_at)}</span>
                       <form action={removeEvidence} style={{ display: 'inline' }} className="no-print"><input type="hidden" name="id" value={e.id} /> <button className="link small">remove</button></form></li>
                   ))}
                   {!evid.length && <li className="muted">No evidence yet.</li>}

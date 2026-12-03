@@ -41,7 +41,7 @@ export default async function HrJobs({ searchParams }) {
         <section className="card" style={{ borderLeft: '4px solid #0b5a34' }}>
           <h2 style={{ marginTop: 0 }}>📥 {newOnes.length} new application{newOnes.length === 1 ? '' : 's'}</h2>
           <ul>{newOnes.slice(0, 10).map((a) => (
-            <li key={a.id}><Link href={`/hr/jobs/application/${a.id}`}>{a.first_name} {a.last_name}</Link> · {(postings ?? []).find((p) => p.id === a.posting_id)?.title} · {fmtDate(a.submitted_at?.slice(0, 10))}{a.flags?.length ? <span className="badge warn"> {a.flags.length} to check</span> : null}</li>))}
+            <li key={a.id}><Link href={`/hr/jobs/application/${a.id}`}>{a.first_name} {a.last_name}</Link> · {(postings ?? []).find((p) => p.id === a.posting_id)?.title} · {fmtDate(a.submitted_at)}{a.flags?.length ? <span className="badge warn"> {a.flags.length} to check</span> : null}</li>))}
           </ul>
         </section>
       )}

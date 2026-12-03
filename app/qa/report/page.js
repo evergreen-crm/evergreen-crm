@@ -147,7 +147,7 @@ export default async function QaReport({ searchParams }) {
             {so.priorities && <><h3>Priorities for next quarter</h3><p style={{ whiteSpace: 'pre-wrap' }}>{so.priorities}</p></>}
             <p>Reviewed by the Executive Director: <strong>{so.ed_name || '____________________'}</strong> · Date: <strong>{so.ed_date ? fmtDate(so.ed_date) : '__________'}</strong>
               {' '}· Presented to the Board: <strong>{so.board_date ? fmtDate(so.board_date) : '__________'}</strong>{so.board_ref ? ` (${so.board_ref})` : ''}</p>
-            <p className="muted">Status: {signoff.status} · saved by {signoff.author?.full_name ?? '—'}{signoff.updated_at ? `, last edited ${fmtDate(signoff.updated_at.slice(0, 10))}` : ''}</p>
+            <p className="muted">Status: {signoff.status} · saved by {signoff.author?.full_name ?? '—'}{signoff.updated_at ? `, last edited ${fmtDate(signoff.updated_at)}` : ''}</p>
           </div>
         ) : <p className="small print-only">Reviewed by the Executive Director: ____________________ Date: __________ &nbsp; Presented to the Board: __________</p>}
         <details className="no-print" open={!signoff || sp.edit === 'signoff'}>

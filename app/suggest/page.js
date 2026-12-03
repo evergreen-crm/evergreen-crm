@@ -32,9 +32,9 @@ export default async function MySuggestions({ searchParams }) {
           : !data?.length ? <p className="muted small">None yet.</p> : (
           <ul className="plain-list">{data.map((g) => (
             <li key={g.id} style={{ marginBottom: 12 }}>
-              <strong>{kindIcon(g.kind)} {g.kind}</strong> <span className="muted small">· {fmtDate(g.created_at.slice(0, 10))}</span> <span className={`badge ${g.status === 'Done' ? '' : 'warn'}`}>{g.status}</span>
+              <strong>{kindIcon(g.kind)} {g.kind}</strong> <span className="muted small">· {fmtDate(g.created_at)}</span> <span className={`badge ${g.status === 'Done' ? '' : 'warn'}`}>{g.status}</span>
               <div style={{ whiteSpace: 'pre-wrap' }}>{g.message}</div>
-              {g.response && <div className="message ok small" style={{ marginTop: 4 }}><strong>Answer{g.responded_at ? ` (${fmtDate(g.responded_at.slice(0, 10))})` : ''}:</strong> {g.response}</div>}
+              {g.response && <div className="message ok small" style={{ marginTop: 4 }}><strong>Answer{g.responded_at ? ` (${fmtDate(g.responded_at)})` : ''}:</strong> {g.response}</div>}
             </li>
           ))}</ul>
         )}

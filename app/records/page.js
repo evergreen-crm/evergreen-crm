@@ -184,7 +184,7 @@ export default async function Records({ searchParams }) {
             </div>
             <ul className="gap-chips">
               {x.items.map((g) => (
-                <li key={g.id} className={g.stage > 1 ? 'late' : ''} title={`Found ${fmtDate(g.found_at.slice(0, 10))}`}>{g.label}{g.stage > 1 && <span className="small"> · {days(g.found_at, new Date())} days</span>}</li>
+                <li key={g.id} className={g.stage > 1 ? 'late' : ''} title={`Found ${fmtDate(g.found_at)}`}>{g.label}{g.stage > 1 && <span className="small"> · {days(g.found_at, new Date())} days</span>}</li>
               ))}
             </ul>
             {x.stage > 1 && <p className="small muted" style={{ margin: '4px 0' }}>Not done within 1 week — {st.who}.</p>}
@@ -218,7 +218,7 @@ export default async function Records({ searchParams }) {
           <summary><strong>✓ Fixed in the last 30 days ({fixedRows.length})</strong></summary>
           <ul className="list compact">
             {fixedRows.slice(0, 60).map((g) => (
-              <li key={g.id}><span>{g.subject_name}: {g.label}</span><span className="small muted">{fmtDate(g.fixed_at.slice(0, 10))} · took {days(g.found_at, g.fixed_at)} day{days(g.found_at, g.fixed_at) === 1 ? '' : 's'}</span></li>
+              <li key={g.id}><span>{g.subject_name}: {g.label}</span><span className="small muted">{fmtDate(g.fixed_at)} · took {days(g.found_at, g.fixed_at)} day{days(g.found_at, g.fixed_at) === 1 ? '' : 's'}</span></li>
             ))}
           </ul>
         </details>
