@@ -30,11 +30,11 @@ export default function FindGuide({ guides, roles, mine }) {
           placeholder="Search: new youth, sick, missing, offer letter, payroll…" aria-label="Search the guide" style={{ width: '100%', fontSize: '1.05rem' }} />
         <div className="tabs" style={{ marginTop: 8, display: 'flex', flexWrap: 'wrap', gap: 6 }}>
           {roles.map((r) => (
-            <button key={r.key} type="button" className={role === r.key ? '' : 'secondary'} onClick={() => setRole(r.key)}>
+            <button key={r.key} type="button" className="secondary" aria-pressed={role === r.key} style={role === r.key ? { background: 'var(--green, #1f5f3a)', color: '#fff', fontWeight: 700 } : undefined} onClick={() => setRole(r.key)}>
               {r.label}{r.key === mine ? ' (me)' : ''}
             </button>
           ))}
-          <button type="button" className={role === 'all' ? '' : 'secondary'} onClick={() => setRole('all')}>All roles</button>
+          <button type="button" className="secondary" aria-pressed={role === 'all'} style={role === 'all' ? { background: 'var(--green, #1f5f3a)', color: '#fff', fontWeight: 700 } : undefined} onClick={() => setRole('all')}>All roles</button>
         </div>
         <p className="small muted" style={{ margin: '6px 0 0' }}>
           {list.length} situation{list.length === 1 ? '' : 's'} · <Link href={`/help/find?print=1${role !== 'all' ? `&role=${role}` : ''}`}>🖨 Printable version</Link>
