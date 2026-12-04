@@ -9,6 +9,7 @@ import { sendEmail } from '@/lib/email';
 import { createAdminClient, adminKey } from '@/lib/supabase/admin';
 import { emailPrescreenLink } from '@/lib/prescreenLink';
 import { sendJobAlerts } from '@/lib/jobAlerts';
+import { questionnaireFor } from '@/lib/questionnaire';
 
 const t = (fd, k, max = 4000) => { const v = fd.get(k); return typeof v === 'string' && v.trim() !== '' ? v.trim().slice(0, max) : null; };
 const num = (fd, k) => { const v = t(fd, k); const n = v === null ? null : Number(v.replace(/[$,\s]/g, '')); return Number.isFinite(n) && n > 0 ? n : null; };
@@ -79,7 +80,7 @@ export async function updateApplication(fd) {
 export async function startPrescreen(fd) {
   const { supabase } = await editor();
   const id = t(fd, 'id');
-  const { data: a } = await supabase.from('job_applications').select('*, posting:posting_id(id, title, position, program, drives)').eq('id', id).maybeSingle();
+  const { data: a } = await supabase.from('job_applications').select('*, posting:posting_id(id, title, position, program, drives, questionnaire)').eq('id', id).maybeSingle();
   if (!a) redirect('/hr/jobs');
   if (a.prescreen_id) redirect(`/hr/prescreen/${a.prescreen_id}?tab=link`);
   const x = a.answers ?? {};
@@ -87,6 +88,11 @@ export async function startPrescreen(fd) {
   const prefill = {
     address: [x.contact?.address, x.contact?.city, x.contact?.postal].filter(Boolean).join(', ') || null,
     outside: x.prequal?.outside_bc ?? '',
+    // Shifts, start date and kind of work from the application's availability section.
+    avail: (x.availability?.shifts ?? []).map((v) => (v === 'Overnights' ? 'Overnights (awake)' : v)),
+    start: x.availability?.date ?? '',
+    type: (x.availability?.types ?? []).includes('Casual / relief') && (x.availability?.types ?? []).length === 1 ? 'Relief worker' : 'Employee',
+    from_application: true,
     summary: (x.work ?? []).filter((w) => w?.duties).map((w) => `${w.title ?? ''} at ${w.employer ?? ''}: ${w.duties}`).join('\n\n').slice(0, 5000) || '',
     roles: (x.work ?? []).slice(0, 2).map((w) => ({ employer: w.employer ?? '', title: w.title ?? '', from: w.start ?? '', to: w.current ? '' : w.end ?? '', duties: w.duties ?? '' })),
     refs: (x.refs ?? []).slice(0, 3).map((r) => ({ name: r.name ?? '', title: r.title ?? '', org: r.agency ?? '', rel: 'Manager / supervisor', phone: r.phone ?? '', email: r.email ?? '', years: r.how_long ?? '' })),
@@ -99,7 +105,7 @@ export async function startPrescreen(fd) {
   };
   const { data: ps, error } = await supabase.from('prescreens').insert({
     first_name: a.first_name, last_name: a.last_name, email: a.email, phone: a.phone,
-    position: a.posting?.position ?? null, program: a.posting?.program ?? 'Both', drives: !!a.posting?.drives, lived_outside: x.prequal?.outside_bc === 'yes',
+    position: a.posting ? questionnaireFor(a.posting).title : null, program: a.posting?.program ?? 'Both', drives: !!a.posting?.drives, lived_outside: x.prequal?.outside_bc === 'yes',
     token: (crypto.randomUUID() + crypto.randomUUID()).replace(/-/g, ''), require_code: true,
     application_no: a.application_no ?? null, posting_id: a.posting?.id ?? null, prefill,
     file_notes: `From online application ${a.application_no ?? ''} ${a.posting?.title ?? ''} (submitted ${a.submitted_at?.slice(0, 10) ?? ''}).`.slice(0, 2000),

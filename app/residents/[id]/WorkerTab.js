@@ -70,9 +70,9 @@ export default async function WorkerTab({ supabase, resident, user, msg }) {
         <form action={addWorker}>
           <input type="hidden" name="resident_id" value={resident.id} />
           <div className="row">
-            <label>Full name *<input name="full_name" required maxLength={120} /></label>
-            <label>Work email *<input name="email" type="email" required maxLength={200} placeholder="name@gov.bc.ca" /></label>
-            <label>Phone<input name="phone" maxLength={40} /></label>
+            <label>Full name *<input name="full_name" required maxLength={120} defaultValue={resident.case_worker_name ?? ''} /></label>
+            <label>Work email *<input name="email" type="email" required maxLength={200} placeholder="name@gov.bc.ca" defaultValue={resident.case_worker_email ?? ''} /></label>
+            <label>Phone<input name="phone" maxLength={40} defaultValue={resident.case_worker_phone ?? ''} /></label>
           </div>
           <div className="row">
             <label>Role<select name="worker_role" defaultValue="Social worker">{ROLES.map((x) => <option key={x}>{x}</option>)}</select></label>

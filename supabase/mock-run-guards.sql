@@ -108,3 +108,33 @@ create trigger resident_requirements_proof before insert or update on resident_r
   for each row execute function guard_requirement_proof();
 
 select 'mock-run guards ready' as result;
+
+-- Employee numbers go up by 1 (finding: they skipped by 2). An "insert … on conflict update" of a person who
+-- already has staff details used to take a new number before the conflict was found. Re-use theirs instead.
+create or replace function public.set_employee_no()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare v text;
+begin
+  if new.employee_seq is null and tg_op = 'INSERT' then
+    select employee_seq into new.employee_seq from staff_details where profile_id = new.profile_id;
+  end if;
+  if new.employee_seq is null then new.employee_seq := nextval('employee_no_seq'); end if;
+  v := build_employee_no(new.profile_id, new.hire_date, new.program, new.employee_seq);
+  if tg_op = 'UPDATE' and old.employee_no is distinct from v and old.employee_no is not null then
+    new.employee_no_previous := old.employee_no;
+  end if;
+  new.employee_no := v;
+  return new;
+end $$;
+
+-- A new opening plan copied from another one shows who made it, not the old plan's "Submitted by".
+create or replace function public.launch_plan_submitter() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare nm text;
+begin
+  select full_name into nm from profiles where id = auth.uid();
+  if nm is not null then new.submitted_by := nm; new.submission_date := null; end if;
+  return new;
+end $$;
+drop trigger if exists launch_plans_submitter on launch_plans;
+create trigger launch_plans_submitter before insert on launch_plans for each row execute function launch_plan_submitter();

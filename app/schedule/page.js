@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { requireUser } from '@/lib/auth';
 import TapTwice from '@/app/components/TapTwice';
 import { SHIFT_LABELS, shiftHours, addDaysISO, weekStart, todayISO, fmtDate, fmtTime } from '@/lib/options';
-import { addShift, deleteShift, copyLastWeek } from '@/app/schedule/actions';
+import { addShift, deleteShift, copyLastWeek, leaderCallIn } from '@/app/schedule/actions';
 import { pickUp } from '@/app/schedule/teams-actions';
 import { levelOf } from '@/lib/levels';
 import { plainError } from '@/lib/plain';
@@ -120,6 +120,17 @@ export default async function SchedulePage({ searchParams }) {
                       <input type="hidden" name="shift_id" value={s.id} /><input type="hidden" name="tab" value="week" />
                       <button className="link small">Pick up</button>
                     </form>
+                  )}
+                  {canEdit && s.profile_id && s.profile_id !== profile.id && d >= today && (
+                    <details className="no-print">
+                      <summary className="small">📞 Called in</summary>
+                      <form action={leaderCallIn} className="stack">
+                        <input type="hidden" name="shift_id" value={s.id} />
+                        <select name="kind" defaultValue="Sick"><option>Sick</option><option>Family emergency</option><option>Other</option></select>
+                        <input name="note" maxLength={200} placeholder="Note (optional)" />
+                        <button className="link small">Open the shift and find cover</button>
+                      </form>
+                    </details>
                   )}
                   {canEdit && (
                     <form action={deleteShift} className="no-print">

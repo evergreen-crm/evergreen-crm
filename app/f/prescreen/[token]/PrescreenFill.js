@@ -55,7 +55,7 @@ const STEPS = ['Start', 'Prequalify questionnaire', 'Resume', 'Attachments', 'Qu
 export default function PrescreenFill({ token, start }) {
   const pre = start.prefill ?? {};
   const [a, setA] = useState({
-    applicant: { first: start.first, last: start.last, email: start.email, phone: start.phone, position: start.position, program: start.program ?? '', avail: [], address: pre.address ?? '' },
+    applicant: { first: start.first, last: start.last, email: start.email, phone: start.phone, position: start.position, program: start.program ?? '', avail: pre.avail ?? [], address: pre.address ?? '', start: pre.start ?? '', type: pre.type ?? '' },
     screen: { drive: start.drives ? 'yes' : '', outside: pre.outside ?? '' },
     experience: { pops: [], roles: [0, 1].map((i) => pre.roles?.[i] ?? {}), summary: pre.summary ?? '', years: '' },
     self: {}, refs: [0, 1, 2].map((i) => pre.refs?.[i] ?? {}), consent: {},
@@ -215,7 +215,9 @@ export default function PrescreenFill({ token, start }) {
           {T('Last name *', 'applicant.last', { autoComplete: 'family-name' })}
           {T('Date of birth *', 'applicant.dob', { type: 'date' })}
           {T('Phone *', 'applicant.phone', { type: 'tel', autoComplete: 'tel' })}
-          {T('Email *', 'applicant.email', { type: 'email', autoComplete: 'email' })}
+          {pre.from_application
+            ? <label>Email *<input type="email" value={start.email ?? ''} readOnly title="The email on your application" /><span className="muted small">From your application. To change it, email HR.</span></label>
+            : T('Email *', 'applicant.email', { type: 'email', autoComplete: 'email' })}
           {T('Earliest start date', 'applicant.start', { type: 'date' })}
           <div className="if-wide">{T('Home address *', 'applicant.address', { autoComplete: 'street-address', placeholder: 'Street, city, postal code' })}</div>
           <label>Position applying for *

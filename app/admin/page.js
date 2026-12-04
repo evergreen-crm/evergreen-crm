@@ -6,20 +6,29 @@ import { DIVISIONS } from '@/lib/divisions';
 import { getDivisionLevels } from '@/lib/portal';
 import Link from 'next/link';
 import StorageUsage from './StorageUsage';
+import { positionKeyFor } from '@/lib/questionnaire';
 
 // Pre-screen positions -> the pay-rate position used on the offer letter (only if that position exists).
 const PS_TO_PAY = {
   'Youth Care Worker': 'Child & Youth Care Worker', 'Residential Support Worker (Adults)': 'Community Support Worker I', 'Community Support Worker': 'Community Support Worker I',
   'Relief / Casual Support Worker': 'Community Support Worker I', 'Overnight Awake Support': 'Community Support Worker I', 'House Lead / Coordinator': 'Team Leader',
+  'Child and Youth Worker (CYW)': 'Child & Youth Care Worker', 'Director (Operations / Programs)': 'Director of Operations', 'Human Resources Manager / Generalist': 'HR',
 };
 // Relief and overnight applicants in a youth (MCFD) program are Child & Youth Care Workers, not Community Support Workers.
-const MCFD_GENERIC = ['Relief / Casual Support Worker', 'Overnight Awake Support', 'Youth Worker'];
+const MCFD_GENERIC = ['Relief / Casual Support Worker', 'Overnight Awake Support', 'Youth Worker', 'Child and Youth Worker (CYW)'];
 function payPosition(pos, list, program) {
   const l = list ?? [];
   if (l.includes(pos)) return pos;
   const to = program === 'MCFD' && (MCFD_GENERIC.includes(pos) || /youth/i.test(pos ?? '')) ? 'Child & Youth Care Worker' : PS_TO_PAY[pos];
   return l.includes(to) ? to : '';
 }
+
+// Hiring questionnaire position -> pay-rate position and access level (level number, or a department key).
+const POSITION_FIT = {
+  cyw: { pay: 'Child & Youth Care Worker', level: '1' }, relief: { pay: 'Child & Youth Care Worker', level: '1' },
+  pc: { pay: 'Program Coordinator', level: '2' }, pm: { pay: 'Program Manager', level: '3' },
+  director: { pay: 'Director of Operations', level: '4' }, hr: { pay: 'HR', level: 'hr' }, hs: { pay: '', level: '2' },
+};
 
 export default async function AdminPage({ searchParams }) {
   const { supabase, user } = await requireUser(['admin']);
@@ -34,7 +43,7 @@ export default async function AdminPage({ searchParams }) {
   const { data: positions } = await supabase.rpc('pay_positions');   // positions for the job and offer letter
   const { data: extraHomes } = await supabase.from('manager_homes').select('profile_id, home_id');
   // Hired from an online job application (plan B5): fill the form in from the application.
-  const { data: hiredApps } = await supabase.from('job_applications').select('id, first_name, last_name, email, phone, answers, posting:posting_id(title, position, employment_type, hours_per_week)')
+  const { data: hiredApps } = await supabase.from('job_applications').select('id, first_name, last_name, email, phone, answers, posting:posting_id(title, position, employment_type, hours_per_week, questionnaire, program)')
     .eq('status', 'Hired').is('profile_id', null).order('decided_at', { ascending: false }).limit(20);
   // Hired from a pre-screening file (HR pressed Hire, or the Administrator opened it from the file).
   const { data: hiredPs } = await supabase.from('prescreens').select('id, first_name, last_name, email, phone, position, program, application_no, application, hire_requested_at')
@@ -44,6 +53,17 @@ export default async function AdminPage({ searchParams }) {
   const appPre = (hiredApps ?? []).find((a) => a.id === fromApp) ?? null;
   const pre = ps ? { id: ps.id, first_name: ps.first_name, last_name: ps.last_name, email: ps.email, phone: ps.phone ?? ps.application?.applicant?.phone,
     posting: { title: `pre-screen ${ps.application_no ?? ''}`.trim(), position: payPosition(ps.position, positions, ps.program) } } : appPre;
+  // Hired from an application: the job posting's position decides the pay-rate position and the access level.
+  if (appPre && !ps) {
+    const key = positionKeyFor(appPre.posting);
+    const fit = POSITION_FIT[key] ?? {};
+    const want = key === 'relief' && appPre.posting?.program === 'CLBC' ? 'Community Support Worker I' : fit.pay;
+    appPre.posting = { ...appPre.posting, position: payPosition(appPre.posting?.position, positions, appPre.posting?.program) || ((positions ?? []).includes(want) ? want : '') };
+    appPre.level = fit.level ?? '1';
+  }
+  const PS_LEVEL = { 'Program Coordinator': '2', 'House Lead / Coordinator': '2', 'Program Manager': '3', 'Director (Operations / Programs)': '4', 'Human Resources Manager / Generalist': 'hr', 'Health and Safety Coordinator': '2' };
+  const preLevel = pre?.level ?? (ps ? PS_LEVEL[ps.position] ?? '1' : '1');
+  const preHome = '';
   const preAddr = ps ? (ps.application?.applicant?.address ?? '') : pre ? [pre.answers?.contact?.address, pre.answers?.contact?.city, pre.answers?.contact?.postal].filter(Boolean).join(', ') : '';
   const extraBy = {};
   for (const m of extraHomes ?? []) (extraBy[m.profile_id] ??= []).push(m.home_id);
@@ -92,14 +112,14 @@ export default async function AdminPage({ searchParams }) {
         <div className="row">
           <label>
             Access level
-            <select name="level" required defaultValue="1">
+            <select name="level" required defaultValue={preLevel}>
               <LevelOptions />
               <option value="family">Family (one resident)</option>
             </select>
           </label>
           <label>
             Home (levels 1–2; not HR / Payroll)
-            <select name="home_id" defaultValue="">
+            <select name="home_id" defaultValue={preHome}>
               <option value="">—</option>
               {homes?.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}
             </select>

@@ -4,6 +4,8 @@ import { fail } from '@/lib/fail';
 import { revalidatePath } from 'next/cache';
 import { requireUser } from '@/lib/auth';
 import { addDaysISO } from '@/lib/options';
+import { after } from 'next/server';
+import { flushOutbox } from '@/lib/emailOutbox';
 
 // Row-level security refuses a house the person doesn't schedule; say it plainly.
 const why = (e) => (/row-level security/i.test(e.message) ? 'You can only add or change shifts for the house you schedule.' : e.message);
@@ -38,6 +40,15 @@ export async function deleteShift(formData) {
   const { error } = await supabase.from('shifts').delete().eq('id', text(formData, 'id'));
   if (error) await fail('Could not remove shift: ' + why(error));
   revalidatePath('/schedule');
+}
+
+// 📞 A staff member phoned in: the leader opens the shift and cover is offered (supabase/leader-sick-call.sql).
+export async function leaderCallIn(formData) {
+  const { supabase } = await requireUser(['admin', 'manager', 'staff']);
+  const { error } = await supabase.rpc('leader_call_in', { p_shift: text(formData, 'shift_id'), p_kind: text(formData, 'kind') ?? 'Sick', p_note: text(formData, 'note') });
+  if (error) await fail(/Could not find the function/i.test(error.message) ? 'Run supabase/leader-sick-call.sql first.' : why(error));
+  after(() => flushOutbox('urgent').catch(() => null));
+  revalidatePath('/schedule'); revalidatePath('/attendance');
 }
 
 // Copy every shift from last week into this week (same house).
