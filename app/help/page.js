@@ -65,6 +65,9 @@ export default async function Help({ searchParams }) {
       </div>
       {sp?.ok && <p className="message ok">{sp.ok}</p>}
       {sp?.error && <p className="message error">{plainError(sp.error)}</p>}
+      <Link href="/help/find" className="card" style={{ display: 'block', textDecoration: 'none' }}>
+        <strong>🧭 Where do I go?</strong> <span className="muted">Step-by-step for real situations: a new youth, a sick call, a missing youth, hiring, payroll… each step opens the page. →</span>
+      </Link>
       <p className="small">🆘 <strong>Emergency?</strong> Call 911 if anyone is in danger, then use the 🆘 button. Don’t use this page for emergencies.</p>
       <p className="small help-jump">Jump to: <a href="#faq">Common questions</a> · <a href="#topics">Help topics</a> · <a href="#rules">⚖️ Rules and laws</a> · <a href="#rule-bullying">Bullying</a> · <a href="#rule-human-rights">Human rights</a> · <a href="#mine">Ask for help</a></p>
 

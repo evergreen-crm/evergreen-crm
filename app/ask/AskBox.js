@@ -2,6 +2,7 @@
 // 🤖 Ask Evergreen: type a question, get a short answer with the policy and page it came from.
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { GUIDES } from '@/lib/howto';
 import { askQuestion, rateAnswer } from './actions';
 
 const EXAMPLES = [
@@ -63,6 +64,18 @@ export default function AskBox({ onCall = null, compact = false, initialQ = '' }
         </div>
       )}
 
+      {asked && (() => {
+        // "Where do I go?" steps that match the question (lib/howto.js), shown above the policy answer.
+        const STOP = new Set(['how', 'do', 'i', 'a', 'an', 'the', 'to', 'what', 'where', 'is', 'my', 'if', 'for', 'of', 'in', 'on', 'can', 'and', 'or', 'with', 'when', 'does', 'should', 'we']);
+        const words = asked.toLowerCase().replace(/[^a-z0-9\s-]/g, ' ').split(/\s+/).filter((w) => w.length > 2 && !STOP.has(w));
+        const hits = GUIDES.map((g) => { const hay = `${g.title} ${g.words}`.toLowerCase(); return { g, n: words.filter((w) => hay.includes(w)).length }; })
+          .filter((x) => x.n > 0).sort((a, b) => b.n - a.n).slice(0, 2);
+        return hits.length ? (
+          <div className="message small" style={{ marginTop: 8 }}>
+            <strong>🧭 Where to go in the portal:</strong> {hits.map(({ g }, i) => <span key={g.id}>{i > 0 && ' · '}<Link href={`/help/find#${g.id}`}>{g.icon} {g.title}</Link></span>)}
+          </div>
+        ) : null;
+      })()}
       {(res?.danger || res?.meds) && (
         <div className="message error ask-safety">
           {res.danger && <p style={{ margin: 0 }}><strong>🆘 If anyone is in danger, call 911 now</strong>, then on-call{onCall ? <>: <a href={`tel:${onCall.replace(/[^\d+]/g, '')}`}>{onCall}</a></> : ''}. A child or youth may be abused or neglected? Also call <a href="tel:18006639122">1-800-663-9122</a> yourself. Missing youth? Use <Link href="/missing">🔎 Missing youth</Link>.</p>}
