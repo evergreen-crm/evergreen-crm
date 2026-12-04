@@ -1,5 +1,6 @@
 // One applicant's digital screening file: link, checklist, application, interview, references, clearance.
 import Link from 'next/link';
+import { questionnaireFor } from '@/lib/questionnaire';
 import RefRequests from '@/app/hr/references/RefRequests';
 import { sendPrescreenRefs } from '@/app/hr/references/actions';
 import { notFound } from 'next/navigation';
@@ -35,7 +36,7 @@ export default async function PrescreenFile({ params, searchParams }) {
   const { id } = await params;
   const sp = await searchParams;
   const { supabase, profile, prescreenRole } = await requirePrescreen();
-  const { data: p } = await supabase.from('prescreens').select('*, posting:posting_id(title, job_id), decider:screen_decided_by(full_name)').eq('id', id).maybeSingle();
+  const { data: p } = await supabase.from('prescreens').select('*, posting:posting_id(title, job_id, position, questionnaire), decider:screen_decided_by(full_name)').eq('id', id).maybeSingle();
   if (!p) notFound();
   // Signed links (10 minutes) to the resume, cover letter and certificate photos.
   const signUrl = async (path) => (path ? (await supabase.storage.from('applications').createSignedUrl(path, 600)).data?.signedUrl ?? null : null);
@@ -291,6 +292,13 @@ function InterviewTab({ p }) {
           );
         })}
       </ol>
+      {p.posting && (
+        <details open>
+          <summary><strong>Also ask: questions for this position ({questionnaireFor(p.posting).title})</strong></summary>
+          <p className="muted small">From the job posting's questionnaire. Write what you heard in the notes above or below; this is the only interview score.</p>
+          <ol className="small">{questionnaireFor(p.posting).interview.map((q) => <li key={q}>{q}</li>)}</ol>
+        </details>
+      )}
       <label>Overall impression & suitability<textarea name="overall" rows={3} defaultValue={iv.overall ?? ''} /></label>
       <button>Save interview</button>
     </form>

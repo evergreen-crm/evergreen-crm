@@ -73,7 +73,13 @@ export default function Questionnaire({ a, edit }) {
           <p className="small">May we contact the current employer: <strong>{x.refs_contact_current || '—'}</strong></p>
         </>}
 
+        {a.prescreen_id && !(sc.interview ?? []).some((v) => v !== null && v !== undefined && v !== '') ? <>
+          <h3>Interview questions to ask</h3>
+          <p className="message small">This applicant has a screening file, so the interview is scored once, there: <a href={`/hr/prescreen/${a.prescreen_id}?tab=interview`}>open the interview on the screening file</a>. These position questions are shown there too.</p>
+          <ol className="small">{p.interview.map((q) => <li key={q}>{q}</li>)}</ol>
+        </> : <>
         <h3>Interview questions (score 0–3 and add notes)</h3>
+        {a.prescreen_id && <p className="muted small">Scored here before the screening file was opened. New interviews are scored on the <a href={`/hr/prescreen/${a.prescreen_id}?tab=interview`}>screening file</a>.</p>}
         {p.interview.map((q, i) => (
           <div key={i} style={{ borderTop: '1px solid var(--border, #ddd)', padding: '8px 0' }}>
             <p className="small" style={{ margin: '0 0 4px' }}><strong>{i + 1}.</strong> {q}</p>
@@ -82,6 +88,7 @@ export default function Questionnaire({ a, edit }) {
               <textarea name={`note.${i}`} rows={2} maxLength={1500} defaultValue={sc.notes?.[i] ?? ''} disabled={!edit} placeholder="Notes" style={{ flex: 1 }} />
             </div>
           </div>))}
+        </>}
         {edit && <p><button className="small">Save scores and notes</button>{sc.by_name && <span className="small muted"> Last saved by {sc.by_name} {sc.at ? fmtDate(sc.at.slice(0, 10)) : ''}</span>}</p>}
       </form>
 

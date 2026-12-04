@@ -259,8 +259,8 @@ export default async function OnboardingView({ supabase, onb, person, viewer, no
               <label>Pronouns<input name="pronouns" defaultValue={p.pronouns ?? ''} placeholder="e.g., she/her, they/them" /></label>
             </div>
             <div className="row">
-              <label>Phone<input name="phone" type="tel" inputMode="tel" autoComplete="tel" required defaultValue={p.phone ?? ''} /></label>
-              <label>Address<input name="address" defaultValue={p.address ?? ''} /></label>
+              <label>Phone<input name="phone" type="tel" inputMode="tel" autoComplete="tel" required defaultValue={p.phone ?? person.phone ?? ''} /></label>
+              <label>Address<input name="address" defaultValue={p.address ?? person.home_address ?? ''} /></label>
               <label>City<input name="city" defaultValue={p.city ?? ''} /></label>
               <label>Postal code<input name="postal_code" autoCapitalize="characters" autoComplete="postal-code" defaultValue={p.postal_code ?? ''} /></label>
             </div>

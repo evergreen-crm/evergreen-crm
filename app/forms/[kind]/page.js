@@ -49,8 +49,16 @@ export default async function FormPage({ params, searchParams }) {
       .order('entry_date', { ascending: false }).order('created_at', { ascending: false }).limit(30)
     : { data: [] };
   const who = person ? `${person.preferred_name || person.first_name} ${person.last_name ?? ''}` : worker ? worker.full_name : home?.name;
-  const short = type.fields.filter((f) => f.type !== 'textarea');
-  const long = type.fields.filter((f) => f.type === 'textarea');
+  // Contract start-up: the contract number and date come from the house's opening plan (typed once).
+  let fill = {};
+  if (kind === 'contract_start' && home) {
+    const { data: plan } = await supabase.from('launch_plans').select('contract_number, contract_effective_date')
+      .ilike('care_setting_name', home.name).not('contract_number', 'is', null).order('created_at', { ascending: false }).limit(1).maybeSingle();
+    if (plan) fill = { contract_no: plan.contract_number, start: plan.contract_effective_date, funder: 'MCFD' };
+  }
+  const withFill = (f) => (fill[f.name] ? { ...f, value: fill[f.name] } : f);
+  const short = type.fields.filter((f) => f.type !== 'textarea').map(withFill);
+  const long = type.fields.filter((f) => f.type === 'textarea').map(withFill);
 
   return (
     <main className="report">
@@ -86,6 +94,7 @@ export default async function FormPage({ params, searchParams }) {
             {short.map((f) => <Q key={f.name} f={f} />)}
           </div>
           {long.map((f) => <Q key={f.name} f={f} />)}
+          {fill.contract_no && <p className="small muted">Contract number and start date filled in from this house’s opening plan.</p>}
           <p className="small muted">Saving signs this form with your name, date and time. A saved form can be corrected later; the original is kept.</p>
           <button>Save and sign</button>
         </form>

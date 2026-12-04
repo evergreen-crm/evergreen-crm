@@ -7,17 +7,17 @@ export function Field({ f, goals }) {
   const req = f.required;
   switch (f.type) {
     case 'textarea':
-      return <label>{f.label}<textarea name={f.name} rows={3} required={req} /></label>;
+      return <label>{f.label}<textarea name={f.name} rows={3} required={req} defaultValue={f.value ?? ''} /></label>;
     case 'number':
-      return <label>{f.label}<input type="number" name={f.name} step={f.step ?? '1'} required={req} /></label>;
+      return <label>{f.label}<input type="number" name={f.name} step={f.step ?? '1'} required={req} defaultValue={f.value ?? ''} /></label>;
     case 'date':
-      return <label>{f.label}<input type="date" name={f.name} required={req} /></label>;
+      return <label>{f.label}<input type="date" name={f.name} required={req} defaultValue={f.value ?? ''} /></label>;
     case 'time':
       return <label>{f.label}<input type="time" name={f.name} required={req} /></label>;
     case 'select':
       return (
         <label>{f.label}
-          <select name={f.name} required={req} defaultValue="">
+          <select name={f.name} required={req} defaultValue={f.value ?? ''}>
             <option value="">{req ? 'Choose…' : '—'}</option>
             {f.options.map((o) => <option key={o}>{o}</option>)}
           </select>
@@ -39,7 +39,7 @@ export function Field({ f, goals }) {
         </label>
       );
     default:
-      return <label>{f.label}<input name={f.name} required={req} /></label>;
+      return <label>{f.label}<input name={f.name} required={req} defaultValue={f.value ?? ''} /></label>;
   }
 }
 
