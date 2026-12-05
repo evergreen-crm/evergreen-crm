@@ -209,7 +209,7 @@ begin
   end if;
   select * into s from shifts where id = p_shift for update;
   if s.id is null or s.profile_id is null then raise exception 'That shift is not booked.'; end if;
-  if coalesce(app_role(), '') <> 'admin' and not app_scope_home('ind', s.home_id) then raise exception 'That shift is not at your house.'; end if;
+  if coalesce(app_role()::text, '') <> 'admin' and not app_scope_home('ind', s.home_id) then raise exception 'That shift is not at your house.'; end if;
   if not exists (select 1 from staff_details where profile_id = s.profile_id and employment_type = 'Casual') then
     raise exception 'Only relief (casual) shifts can be released. Full-time and part-time staff do youth-away duties instead.';
   end if;
