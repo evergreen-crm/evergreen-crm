@@ -33,9 +33,9 @@ export default async function PoliciesPage({ searchParams }) {
     .filter((p) => !hideSigned || !(p.require_signature && signedFor(p)));
   const shown = base.filter((p) => !dom || domainOf(p.code)?.key === dom);
   const needed = shown.filter((p) => p.require_signature && p.current && forMe(p) && !signedFor(p));
-  // Grouped by policy domain (D01–D11), in domain order; the code decides the domain.
+  // Grouped by category (00–11), in number order; the number decides the category.
   const groups = {};
-  for (const p of shown) (groups[domainLabel(domainOf(p.code))] ??= []).push(p);
+  for (const p of [...shown].sort((x, y) => String(x.code ?? '~').localeCompare(String(y.code ?? '~')))) (groups[domainLabel(domainOf(p.code))] ??= []).push(p);
   const order = [...DOMAINS.map(domainLabel), domainLabel(null)];
   const groupList = Object.entries(groups).sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0]));
   const countIn = (key) => base.filter((p) => domainOf(p.code)?.key === key).length;
@@ -54,20 +54,21 @@ export default async function PoliciesPage({ searchParams }) {
         <div className="stat"><strong>{shown.length}</strong><span>policies</span></div>
       </div>
 
+      {!hideSigned && <p className="no-print"><Link href="/policies/register" className="button secondary">📋 Policy register — how many policies we have and who signs each one</Link></p>}
       <p className="small">You work in: <ProgramBadge program={myProgram} /> — you only need to sign policies marked for your program and your job.</p>
 
-      <nav className="tabs-bar no-print" aria-label="Policy domains">
-        <Link href={link({})} className={!dom ? 'on' : ''}>All domains</Link>
+      <nav className="tabs-bar no-print" aria-label="Policy categories">
+        <Link href={link({})} className={!dom ? 'on' : ''}>All categories</Link>
         {DOMAINS.map((d) => (
           <Link key={d.key} href={link({ domain: d.key })} className={dom === d.key ? 'on' : ''} title={d.name}>{d.prefix} {d.name} ({countIn(d.key)})</Link>
         ))}
       </nav>
 
       <details className="card no-print" open={!!dom || undefined}>
-        <summary><strong>📚 What each domain covers, and how to read a file name</strong> <span className="muted small">— press to open</span></summary>
-        <p className="small">Every policy belongs to one domain. You find its domain in the <strong>Policy Domain</strong> row of the document control table on its first page, and its file name starts with the same number. Click a domain to see only its policies.</p>
+        <summary><strong>📚 What each category covers, and how to read a policy number</strong> <span className="muted small">— press to open</span></summary>
+        <p className="small">Every policy belongs to one category: the first two digits of its number. Click a category to see only its policies.</p>
         <table>
-          <thead><tr><th>Domain</th><th>Name</th><th>What it covers</th><th>Policies</th></tr></thead>
+          <thead><tr><th>No.</th><th>Name</th><th>What it covers</th><th>Policies</th></tr></thead>
           <tbody>
             {DOMAINS.map((d) => (
               <tr key={d.key} className={dom === d.key ? 'on' : ''}>
@@ -79,11 +80,11 @@ export default async function PoliciesPage({ searchParams }) {
             ))}
           </tbody>
         </table>
-        <p className="small"><strong>How to read a file name</strong> — <code>D03_ECC-03-01_Schedule_of_Services_v1.2_BOTH</code>:</p>
+        <p className="small"><strong>How to read a number</strong> — <code>ECC-03-05 Resident Absence and Staffing Adjustment Policy v1.0 (BOTH)</code>:</p>
         <ul className="small">
-          <li><strong>D03</strong> – domain (Program Operations) · <strong>ECC</strong> – Evergreen Community Care · <strong>SOS</strong> – short code of the document</li>
-          <li><strong>2026</strong> – year first created · <strong>001</strong> – number when two documents share a short code (EP-001, EP-002)</li>
-          <li><strong>v1.2</strong> – version; only this changes when the policy is updated · <strong>BOTH / MCFD / CLBC</strong> – program it applies to</li>
+          <li><strong>ECC</strong> – Evergreen Community Care · <strong>03</strong> – category (Program Operations) · <strong>05</strong> – the 5th document in that category</li>
+          <li><strong>v1.0</strong> – version; only this changes when the policy is updated · <strong>BOTH / MCFD / CLBC</strong> – program it applies to</li>
+          <li>Documents from before the Opening Edition (January 2027) had longer codes such as ECC-HR-POL-2026-001; the Library Guide (ECC-00-01) lists old and new numbers.</li>
         </ul>
       </details>
 
