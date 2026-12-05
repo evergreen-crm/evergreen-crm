@@ -6,7 +6,7 @@ import { levelOf } from '@/lib/levels';
 import { fmtDate, fmtDateTime, todayISO, addDaysISO, TZ } from '@/lib/options';
 import { SHIFTS, SECTIONS, AREAS, shiftHours, expectedBedChecks, notesForShift } from '@/lib/checklist';
 import ChecklistItem from './ChecklistItem';
-import { startChecklist, logBedCheck, signChecklist } from './actions';
+import { startChecklist, logBedCheck, signChecklist, addAwayDuties, saveAwayNote } from './actions';
 import NotReady from '@/app/components/NotReady';
 import { plainError } from '@/lib/plain';
 
@@ -150,12 +150,18 @@ export default async function Checklist({ searchParams }) {
         {late && <p className="message error small" style={{ marginBottom: 0 }}>This shift ended at {time(cl.ends_at)} and the checklist is not signed. Your Program Coordinator and Program Manager have been told.</p>}
       </section>
 
+      {mine && !locked && !cl.away_mode && (
+        <form action={addAwayDuties} className="no-print small" style={{ textAlign: 'right' }}>
+          <input type="hidden" name="id" value={cl.id} />
+          <button className="link small">🏖 Youth away right now? Add youth-away duties</button>
+        </form>
+      )}
       {SECTIONS.map((sec) => {
-        const items = all.filter((t) => (sec.key === 'Shift' ? !['Start', 'End'].includes(t.section) : t.section === sec.key));
+        const items = all.filter((t) => (sec.key === 'Shift' ? !['Start', 'End', 'Away'].includes(t.section) : t.section === sec.key));
         if (!items.length) return null;
         const groups = sec.key === 'Shift' ? [...new Set(items.map((t) => (t.area === 'Cleaning' ? 'Cleaning' : 'Duties')))] : ['All'];
         return (
-          <section key={sec.key} className="card">
+          <section key={sec.key} className="card" id={sec.key === 'Away' ? 'away' : undefined}>
             <h2 style={{ marginTop: 0 }}>{sec.key === 'Shift' ? `${SHIFTS[cl.shift]?.icon} ${SHIFTS[cl.shift]?.label} duties` : sec.label} <span className="muted small">{items.filter((t) => t.status).length}/{items.length}{sec.hint ? ` · ${sec.hint}` : ''}</span></h2>
             {groups.map((g) => (
               <div key={g}>
@@ -174,6 +180,15 @@ export default async function Checklist({ searchParams }) {
                 )}
               </div>
             ))}
+            {sec.key === 'Away' && (
+              <form action={saveAwayNote} className="stack" style={{ marginTop: 8 }}>
+                <input type="hidden" name="id" value={cl.id} />
+                <label>What I did during youth-away time <span className="muted small">(needed before you sign)</span>
+                  <textarea name="away_note" rows={3} maxLength={1000} defaultValue={cl.away_note ?? ''} disabled={locked}
+                    placeholder="e.g. Finished the NVCI refresher, deep cleaned the kitchen and fridge, listed the broken blind in the shift log." /></label>
+                {!locked && <button className="secondary">Save</button>}
+              </form>
+            )}
             {sec.key === 'End' && notes && (
               <p className="small" style={{ marginTop: 8 }}>
                 📝 Daily notes this shift: <strong>{notes.done} of {notes.total}</strong> signed{notes.missing.length ? ` — still to do: ${notes.missing.join(', ')}` : ' ✓'} · <Link href="/notes">Open daily notes →</Link>
@@ -194,7 +209,9 @@ export default async function Checklist({ searchParams }) {
           <form action={signChecklist} className="row sticky-actions" style={{ alignItems: 'flex-end', gap: 8 }}>
             <input type="hidden" name="id" value={cl.id} />
             <label>Your initials<input name="initials" required maxLength={6} placeholder="e.g. SW" autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false} style={{ width: 110, textTransform: 'uppercase' }} /></label>
-            <button disabled={left > 0}>{left > 0 ? `${left} item${left > 1 ? 's' : ''} left` : 'I completed these duties — sign'}</button>
+            {(() => { const needNote = cl.away_mode && (cl.away_note ?? '').trim().length < 15; return (
+              <button disabled={left > 0 || needNote}>{left > 0 ? `${left} item${left > 1 ? 's' : ''} left` : needNote ? 'Write what you did (youth away) first' : 'I completed these duties — sign'}</button>
+            ); })()}
             <p className="muted small" style={{ flexBasis: '100%', margin: 0 }}>Your saved onboarding signature, name, date and time are added. After signing, the checklist is locked.</p>
           </form>
         )}

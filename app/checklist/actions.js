@@ -116,3 +116,23 @@ export async function resetHouseList(fd) {
   if (error) back(home, clean(error), true);
   back(home, data ? `${data} missing standard duties added back.` : 'All standard duties are already on this house’s list.');
 }
+
+// 🏖 Youth away: add the youth-away section to my checklist (a youth left part-way through the shift).
+export async function addAwayDuties(fd) {
+  const { supabase } = await requireUser(['admin', 'manager', 'staff']);
+  const id = s(fd, 'id');
+  const { error } = await supabase.rpc('add_away_duties', { p_checklist: id });
+  if (error) redirect(`/checklist?id=${id}&error=${encodeURIComponent(clean(error))}`);
+  revalidatePath('/checklist');
+  redirect(`/checklist?id=${id}#away`);
+}
+
+// 🏖 What I did during youth-away time (required before signing when the section is on).
+export async function saveAwayNote(fd) {
+  const { supabase } = await requireUser(['admin', 'manager', 'staff']);
+  const id = s(fd, 'id');
+  const { error } = await supabase.rpc('save_away_note', { p_checklist: id, p_note: s(fd, 'away_note') ?? '' });
+  if (error) redirect(`/checklist?id=${id}&error=${encodeURIComponent(clean(error))}#away`);
+  revalidatePath('/checklist');
+  redirect(`/checklist?id=${id}&ok=${encodeURIComponent('Saved what you did.')}#away`);
+}

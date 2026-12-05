@@ -43,3 +43,14 @@ export async function cancelAway(fd) {
   revalidatePath('/away'); revalidatePath('/board');
   back(to, 'Away cancelled.');
 }
+
+// Release a relief (casual) shift that isn't needed while youth are away (24+ hours ahead). The worker is told at once.
+export async function releaseRelief(fd) {
+  const { supabase } = await requireUser(['admin', 'manager', 'staff']);
+  const to = t(fd, 'back_to', 200) ?? '/away';
+  const { error } = await supabase.rpc('release_relief_shift', { p_shift: t(fd, 'shift_id', 60) });
+  if (error) back(to, /Could not find|release_relief/.test(error.message) ? 'Run supabase/youth-away-duties.sql first.' : plain(error), true);
+  after(() => flushOutbox('urgent').catch(() => null));
+  revalidatePath('/away'); revalidatePath('/schedule');
+  back(to, 'Relief shift released. The relief worker was told right away.');
+}

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { requireUser } from '@/lib/auth';
 import { levelOf } from '@/lib/levels';
 import { fmtDate, todayISO, addDaysISO } from '@/lib/options';
-import { cancelAway } from './actions';
+import { cancelAway, releaseRelief } from './actions';
 import { AWAY_DUTIES } from '@/lib/away';
 
 export const dynamic = 'force-dynamic';
@@ -20,7 +20,7 @@ export default async function AwayPage({ searchParams }) {
   const home = (homes ?? []).find((h) => h.id === sp.home) ?? (homes ?? []).find((h) => h.id === profile.home_id) ?? homes?.[0];
   const lead = levelOf(profile) >= 2 || profile.role === 'admin';
 
-  let aways = [], check = [], month = [], err = null;
+  let aways = [], check = [], month = [], err = null, relief = [], awayShifts = [], released = [];
   if (home) {
     const monthStart = `${today.slice(0, 7)}-01`;
     const [a, c, m] = await Promise.all([
@@ -31,6 +31,16 @@ export default async function AwayPage({ searchParams }) {
     ]);
     err = a.error ?? c.error;
     aways = a.data ?? []; check = c.data ?? []; month = m.data ?? [];
+    if (lead) {
+      const [rc, ws, rr] = await Promise.all([
+        supabase.rpc('relief_release_candidates', { p_home: home.id }),
+        supabase.from('shift_checklists').select('id, shift, shift_date, status, away_note, profiles(full_name)').eq('home_id', home.id).eq('away_mode', true)
+          .gte('shift_date', monthStart).order('shift_date', { ascending: false }).limit(40),
+        supabase.from('relief_releases').select('shift_date, start_time, end_time, hours_notice, released_at, worker:profile_id(full_name), by:released_by(full_name)')
+          .eq('home_id', home.id).gte('released_at', `${monthStart}T00:00:00`).order('released_at', { ascending: false }),
+      ]);
+      relief = rc.data ?? []; awayShifts = ws.data ?? []; released = rr.data ?? [];
+    }
   }
   const nm = (r) => [r?.preferred_name || r?.first_name, r?.last_name ? `${r.last_name[0]}.` : ''].filter(Boolean).join(' ');
   // Only days that an away touches, or where more staff are booked than the youth at home need (gaps are on the schedule).
@@ -93,9 +103,23 @@ export default async function AwayPage({ searchParams }) {
           )}
         </section>
 
+        {lead && relief.length > 0 && (
+          <section className="card">
+            <h2 style={{ marginTop: 0 }}>🙋 Relief shifts not needed</h2>
+            <p className="small muted">These relief (casual) shifts start more than 24 hours from now and aren’t needed while youth are away. Release one and the relief worker is told right away. Full-time and part-time staff are never released: they get youth-away duties.</p>
+            <table className="small"><thead><tr><th>Shift</th><th>Relief worker</th><th>Youth home</th><th>Staff booked / needed</th><th></th></tr></thead>
+              <tbody>{relief.map((r) => (
+                <tr key={r.shift_id}>
+                  <td>{fmtDate(r.shift_date)} {String(r.start_time).slice(0, 5)}–{String(r.end_time).slice(0, 5)}<div className="muted">{Math.round(r.hours_notice)} h from now</div></td>
+                  <td>{r.full_name}</td><td>{r.home_now}</td><td>{r.booked} / {r.suggested}</td>
+                  <td><form action={releaseRelief}><input type="hidden" name="shift_id" value={r.shift_id} /><input type="hidden" name="back_to" value={`/away?home=${home.id}`} /><button className="secondary small">Release</button></form></td>
+                </tr>))}</tbody></table>
+          </section>
+        )}
+
         <section className="card">
           <h2 style={{ marginTop: 0 }}>✅ Youth-away duties</h2>
-          <p className="small muted">When youth are away, staff on shift work through these (record what you did in the shift log).</p>
+          <p className="small muted">When no youth are home, or more staff are on than the youth at home need, each staff member’s shift checklist adds a youth-away section on its own: training first if a certificate is expiring, then 2 or 3 of these jobs (the ones not done for the longest time here). They write what they did before they sign.</p>
           <ol className="small">{AWAY_DUTIES.map((d) => <li key={d}>{d}</li>)}</ol>
         </section>
 
@@ -103,6 +127,17 @@ export default async function AwayPage({ searchParams }) {
           <section>
             <h2>This month so far</h2>
             <p>Staffed hours with <strong>nobody home</strong>: <strong>{emptyHours}</strong> h · hours above what the youth at home needed: <strong>{extraHours}</strong> h.</p>
+            <p>Shifts with youth-away duties: <strong>{awayShifts.length}</strong> ({awayShifts.length * 8} h) · relief shifts released: <strong>{released.length}</strong> ({released.length * 8} h not paid).</p>
+            {awayShifts.length > 0 && (
+              <details><summary className="small">What staff did during youth-away time</summary>
+                <ul className="small">{awayShifts.map((w) => <li key={w.id}><strong>{fmtDate(w.shift_date)} {w.shift}</strong> · {w.profiles?.full_name}: {w.away_note ?? <span className="muted">(not written yet)</span>} <Link href={`/checklist?id=${w.id}`}>checklist</Link></li>)}</ul>
+              </details>
+            )}
+            {released.length > 0 && (
+              <details><summary className="small">Relief shifts released</summary>
+                <ul className="small">{released.map((r, i) => <li key={i}>{fmtDate(r.shift_date)} {String(r.start_time).slice(0, 5)}–{String(r.end_time).slice(0, 5)} · {r.worker?.full_name} · told {Math.round(r.hours_notice)} h ahead by {r.by?.full_name}</li>)}</ul>
+              </details>
+            )}
             <p className="small muted">Counted from the schedule (8 hours a shift). MCFD funding is capacity-based and continues during short absences; a bed vacant over 90 days changes the funding. CLBC must be told about absences over 30 days.</p>
           </section>
         )}
