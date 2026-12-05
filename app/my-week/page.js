@@ -35,7 +35,7 @@ export default async function MyWeek({ searchParams }) {
     <main>
       <div className="div-banner">
         <span className="div-icon">🗓</span>
-        <div><h1>My week</h1><p>Your shifts, what is due each day, what you finished and your Impact Score – Monday to Sunday.</p></div>
+        <div><h1>My week</h1><p>Your shifts, what is due each day, what you finished and your Impact Score – Monday to Sunday. <a href="/my-duties">🗓 Whole-year duty calendar →</a></p></div>
       </div>
       <p className="no-print">
         <Link href={base(addDaysISO(week, -7))}>← Last week</Link> · <strong>{fmtDate(week)} – {fmtDate(end)}</strong> · <Link href={base(addDaysISO(week, 7))}>Next week →</Link>
