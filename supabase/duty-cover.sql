@@ -73,7 +73,7 @@ end $$;
 create or replace function duty_who(p_role text, p_home uuid)
 returns table (profile_id uuid, full_name text, how text, cover_id uuid, ends_on date)
 language plpgsql stable security definer set search_path = public as $$
-declare c duty_covers; base uuid; lvl int; nm text;
+declare c duty_covers; base uuid; lvl int; nm text; k duty_role_levels; holds boolean;
 begin
   select dc.* into c from duty_covers dc join profiles p on p.id = dc.covered_by and p.active
    where dc.owner_role = p_role and dc.ended_at is null and dc.starts_on <= current_date and (dc.ends_on is null or dc.ends_on >= current_date)
@@ -92,11 +92,16 @@ begin
       nm || ' is on leave today, so the next person up', null::uuid, null::date;
     return;
   end if;
+  select * into k from duty_role_levels where owner_role = p_role;
+  holds := exists (select 1 from duty_role_holders h where h.owner_role = p_role and h.profile_id = base)
+    or (p_role in ('hr', 'payroll') and (select staff_group from profiles where id = base) = p_role)
+    or (k.position_key is not null and exists (select 1 from staff_details sd left join pay_rates pr on pr.position = sd.position
+          where sd.profile_id = base and (pr.position_key = k.position_key or k.position_key = any(sd.also_roles))))
+    or (lvl = coalesce(k.level, 3) and coalesce(k.level, 3) < 8 and coalesce((select staff_group from profiles where id = base), '') = '');
   return query select base, nm,
     case when exists (select 1 from duty_role_holders h where h.owner_role = p_role and h.profile_id = base) then 'Named for this role'
-         when lvl > coalesce((select level from duty_role_levels where owner_role = p_role), 3) and coalesce((select staff_group from profiles where id = base), '') = ''
-           then 'Role is empty, so the next level up'
-         else 'Holds this role' end, null::uuid, null::date;
+         when holds then 'Holds this role'
+         else 'Role is empty, so the next level up' end, null::uuid, null::date;
 end $$;
 grant execute on function duty_who(text, uuid) to authenticated;
 
