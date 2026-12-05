@@ -26,6 +26,7 @@ import EntryList from '@/app/components/EntryList';
 import Abbr from '@/app/components/Abbr';
 import WorkerTab from './WorkerTab';
 import School from './School';
+import Away from './Away';
 
 const TABS = [
   { key: 'overview', label: 'Overview', family: true },
@@ -36,6 +37,7 @@ const TABS = [
   { key: 'goals', label: 'Goals', family: true },
   { key: 'logs', label: 'Logs' },
   { key: 'school', label: '🎒 School' },
+  { key: 'away', label: '🏖 Away' },
   { key: 'money', label: 'Money' },
   { key: 'incidents', label: 'Incidents' },
   { key: 'requirements', label: 'Requirements' },
@@ -284,6 +286,7 @@ export default async function ResidentPage({ params, searchParams }) {
         </>
       )}
 
+      {isStaff && tab === 'away' && <Away supabase={supabase} resident={resident} msg={sp} />}
       {isStaff && (tab === 'school' || tab === 'all') && (
         <>
           {tab === 'all' && <h2 className="page-break">School</h2>}
