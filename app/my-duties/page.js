@@ -31,7 +31,15 @@ export default async function MyDuties({ searchParams }) {
   // Roles whose duties come to me today (empty roles above mine, leave, or a cover).
   const others = DUTY_ROLES.filter((r) => r.key !== mine && r.key !== 'support_worker');
   const whoRows = await Promise.all(others.map(async (r) => ({ r, w: (await supabase.rpc('duty_who', { p_role: r.key, p_home: profile.home_id ?? null })).data?.[0] })));
+  // Plus any cover set for me by name (a manager covering a house role is not tied to one house).
+  const { data: myCovers } = await supabase.from('duty_covers').select('owner_role, reason, ends_on, home:home_id(name), away:instead_of(full_name)')
+    .eq('covered_by', profile.id).is('ended_at', null).lte('starts_on', today);
   const covering = whoRows.filter((x) => x.w?.profile_id === profile.id);
+  for (const c of (myCovers ?? []).filter((c) => !c.ends_on || c.ends_on >= today)) {
+    if (covering.some((x) => x.r.key === c.owner_role) || c.owner_role === mine) continue;
+    const r = DUTY_ROLES.find((d) => d.key === c.owner_role);
+    if (r) covering.push({ r, w: { how: `covering${c.away?.full_name ? ` for ${c.away.full_name}` : ''}${c.home?.name ? ` at ${c.home.name}` : ''}${c.ends_on ? ` until ${fmtDate(c.ends_on)}` : ''}` } });
+  }
   const openBy = {};
   for (const a of open ?? []) (openBy[a.duty_id] ??= []).push(a);
   const list = (duties ?? []).map((d) => ({ ...d, bucket: bucketOf(d), due: nextDue(d, today), form: d.form_kind && ENTRY_TYPES[d.form_kind] ? `/forms/${d.form_kind}` : null }));
