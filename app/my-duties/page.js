@@ -28,6 +28,10 @@ export default async function MyDuties({ searchParams }) {
       .eq('active', true).eq('owner_role', role).order('title'),
     supabase.from('action_items').select('id, title, due_date, link, duty_id').eq('owner_id', profile.id).in('status', ['Open', 'In progress']).not('duty_id', 'is', null),
   ]);
+  // Roles whose duties come to me today (empty roles above mine, leave, or a cover).
+  const others = DUTY_ROLES.filter((r) => r.key !== mine && r.key !== 'support_worker');
+  const whoRows = await Promise.all(others.map(async (r) => ({ r, w: (await supabase.rpc('duty_who', { p_role: r.key, p_home: profile.home_id ?? null })).data?.[0] })));
+  const covering = whoRows.filter((x) => x.w?.profile_id === profile.id);
   const openBy = {};
   for (const a of open ?? []) (openBy[a.duty_id] ??= []).push(a);
   const list = (duties ?? []).map((d) => ({ ...d, bucket: bucketOf(d), due: nextDue(d, today), form: d.form_kind && ENTRY_TYPES[d.form_kind] ? `/forms/${d.form_kind}` : null }));
@@ -67,6 +71,9 @@ export default async function MyDuties({ searchParams }) {
       <h1>🗓 My duty calendar</h1>
       <p className="muted">Everything a <strong>{roleName}</strong> does, and when. Each duty also comes to <Link href="/todo">My to-do</Link> and <Link href="/my-week">My Week</Link> before it is due, so nothing is forgotten.</p>
       {error && <p className="message error">The duty register could not be read: {error.message}</p>}
+      {covering.length > 0 && (
+        <p className="message">🔁 <strong>You also get these roles’ duties now:</strong> {covering.map((x, i) => <span key={x.r.key}>{i > 0 && ' · '}<Link href={`/my-duties?role=${x.r.key}`}>{x.r.label}</Link> <span className="muted small">({x.w.how})</span></span>)}. <Link href="/duty-cover">Who covers what →</Link></p>
+      )}
 
       <form className="row no-print" style={{ gap: 8, alignItems: 'end', flexWrap: 'wrap' }}>
         <label>Role<select name="role" defaultValue={role}>{DUTY_ROLES.map((r) => <option key={r.key} value={r.key}>{r.label}{r.key === mine ? ' (me)' : ''}</option>)}</select></label>
