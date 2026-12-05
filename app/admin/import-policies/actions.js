@@ -92,3 +92,21 @@ export async function updatePolicyMeta({ policy_id, title, applies_to }) {
   revalidatePath('/policies');
   return { ok: true };
 }
+
+// Opening Edition (January 2027): put the 67 v1.0 PDFs into storage at opening/<file>. The policy records
+// (new numbers, versions, archive of retired documents) are set by supabase/policy-opening-edition.sql.
+const OPEN_DIR = path.join(DIR, 'opening');
+export async function loadOpening() {
+  await requireUser(['admin']);
+  return JSON.parse(await fs.readFile(path.join(OPEN_DIR, 'manifest.json'), 'utf8'));
+}
+export async function uploadOpening(index) {
+  const { supabase } = await requireUser(['admin']);
+  const list = JSON.parse(await fs.readFile(path.join(OPEN_DIR, 'manifest.json'), 'utf8'));
+  const m = list[index];
+  if (!m) return { error: 'Not found' };
+  const bytes = await fs.readFile(path.join(OPEN_DIR, m.file));
+  const { error } = await supabase.storage.from('policies').upload(`opening/${m.file}`, bytes, { contentType: 'application/pdf', upsert: true });
+  if (error) return { error: `Upload failed: ${error.message}` };
+  return { ok: true, message: `uploaded (${Math.round(bytes.length / 1024)} KB)` };
+}

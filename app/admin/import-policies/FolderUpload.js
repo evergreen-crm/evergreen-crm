@@ -10,7 +10,10 @@ import { updatePolicyMeta } from './actions';
 import { prepareOne, contentTypeFor } from '@/lib/uploadRules';
 
 // D04_ECC-HR-BH-2026-001_Bullying_Harassment_Prevention_Policy_v1.1_BOTH.pdf
-const NAME = /^(?:D\d{2}|00)_(ECC-[A-Z0-9-]+?)_(.+?)_v(\d+\.\d+)(?:_(BOTH|MCFD|CLBC))?\.(pdf|docx?)$/i;
+const OLD_NAME = /^(?:D\d{2}|00)_(ECC-[A-Z0-9-]+?)_(.+?)_v(\d+\.\d+)(?:_(BOTH|MCFD|CLBC))?\.(pdf|docx?)$/i;
+// Opening Edition (Jan 2027): ECC-04-07 Recruitment, Selection and Hiring Policy v1.0 (BOTH).pdf
+const NEW_NAME = /^(ECC-\d{2}-\d{2}) (.+?) v(\d+\.\d+) \((BOTH|MCFD|CLBC)\)\.(pdf|docx?)$/i;
+const matchName = (n) => n.match(NEW_NAME) ?? n.match(OLD_NAME);
 const STREAM = { BOTH: 'Both', MCFD: 'MCFD', CLBC: 'CLBC' };
 const num = (v) => { const [a, b] = String(v ?? '0').split('.'); return Number(a) * 1000 + Number(b ?? 0); };
 const today = () => new Date().toLocaleDateString('en-CA');
@@ -31,7 +34,7 @@ export default function FolderUpload({ policies }) {
     setFolder(files[0]?.webkitRelativePath?.split('/')[0] ?? '');
     const best = {}; const other = [];
     for (const f of files) {
-      const m = f.name.match(NAME);
+      const m = matchName(f.name);
       if (!m) { if (!f.name.startsWith('~$') && !/\.(xlsx|ini|db)$/i.test(f.name)) other.push(f.name); continue; }
       const [, code, title, version, stream, ext] = m;
       const cur = best[code];
@@ -80,7 +83,7 @@ export default function FolderUpload({ policies }) {
             res = await updatePolicyMeta({ policy_id: r.policy.id, title: r.title, applies_to: r.setProgram ? r.stream : r.policy.applies_to });
           }
         } else {
-          res = await createPolicy({ ...info, title: r.title, code: r.code, category: r.code.startsWith('ECC-ROLE-') ? 'Job descriptions' : 'Other', description: '', applies_to: r.stream, require_signature: false });
+          res = await createPolicy({ ...info, title: r.title, code: r.code, category: /^ECC-10-(1[1-9]|2\d)$/.test(r.code) ? 'Job descriptions' : 'Other', description: '', applies_to: r.stream, require_signature: false });
         }
         if (res?.error) throw new Error(res.error);
         result = { ok: true, text: `Uploaded v${r.version}` };

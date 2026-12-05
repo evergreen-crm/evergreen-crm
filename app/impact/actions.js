@@ -1,5 +1,5 @@
 'use server';
-// Impact Score (policy ECC-HR-PERF-2026-001): supervisor ratings, excusing a miss, and recalculating now.
+// Impact Score (policy ECC-04-11): supervisor ratings, excusing a miss, and recalculating now.
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { requireUser } from '@/lib/auth';

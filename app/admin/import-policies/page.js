@@ -2,7 +2,7 @@
 // November 2026 library versions from D:\MCFD MANUALS\Evergreen Policy Library\CRM Upload (PDF).
 import Link from 'next/link';
 import { requireUser } from '@/lib/auth';
-import { loadManifest } from './actions';
+import { loadManifest, loadOpening } from './actions';
 import ImportRunner from './ImportRunner';
 import ProgramBadge from '@/app/components/ProgramBadge';
 import FolderUpload from './FolderUpload';
@@ -10,12 +10,16 @@ import FolderUpload from './FolderUpload';
 export default async function ImportPolicies() {
   const { supabase } = await requireUser(['admin']);
   const items = await loadManifest();
+  const opening = await loadOpening();
   const { data: pols } = await supabase.from('policies').select('id, code, title, applies_to, active, current:current_version_id(version_label)');
   const policies = (pols ?? []).map((p) => ({ id: p.id, code: p.code, title: p.title, applies_to: p.applies_to ?? 'Both', active: p.active, version: p.current?.version_label ?? null }));
   return (
     <main>
       <p className="small"><Link href="/policies">← Policies</Link></p>
       <h1>Upload policies</h1>
+      <h2>Opening Edition (January 2027)</h2>
+      <p className="muted">{opening.length} documents, all Version 1.0, with the new numbers ECC-00-01 to ECC-11-01 ({Math.round(opening.reduce((s, m) => s + m.bytes, 0) / 1e6)} MB). Step 1 puts the files in storage; step 2 (the Opening Edition SQL) renumbers the library, makes Version 1.0 current and archives the 15 retired documents. Safe to run again.</p>
+      <ImportRunner items={opening} mode="opening" />
       <h2>Upload from a folder you choose</h2>
       <FolderUpload policies={policies} />
       <details>

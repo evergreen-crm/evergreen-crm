@@ -48,7 +48,7 @@ export default function PolicyUpload({ mode, policyId, suggestedVersion = '1.0',
         <>
           <div className="row">
             <label>Title<input name="title" required placeholder="e.g., HR Policy Binder" /></label>
-            <label>Document code<input name="code" placeholder="e.g., ECC-HR-POL-2026-001" /></label>
+            <label>Document code<input name="code" placeholder="e.g., ECC-04-01" /></label>
             <label>Category
               <select name="category" defaultValue="HR">{categories.map((c) => <option key={c}>{c}</option>)}</select>
             </label>

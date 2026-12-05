@@ -1,0 +1,538 @@
+[
+ {
+  "file": "ECC-00-01_v1.0.pdf",
+  "code": "ECC-00-01",
+  "title": "Policy Library Guide (Opening Edition)",
+  "stream": "Both",
+  "previous": "ECC-LIB-2026-001",
+  "bytes": 55719
+ },
+ {
+  "file": "ECC-00-02_v1.0.pdf",
+  "code": "ECC-00-02",
+  "title": "Master Policy Register",
+  "stream": "Both",
+  "previous": "ECC-POL-REG-2026-001",
+  "bytes": 55064
+ },
+ {
+  "file": "ECC-00-03_v1.0.pdf",
+  "code": "ECC-00-03",
+  "title": "Opening Edition Approval Record",
+  "stream": "Both",
+  "previous": "ECC-APR-2026-001",
+  "bytes": 58209
+ },
+ {
+  "file": "ECC-01-01_v1.0.pdf",
+  "code": "ECC-01-01",
+  "title": "Vision, Mission and Values Statement",
+  "stream": "Both",
+  "previous": "ECC-GOV-VMV-2026-001",
+  "bytes": 63100
+ },
+ {
+  "file": "ECC-01-02_v1.0.pdf",
+  "code": "ECC-01-02",
+  "title": "Operational Divisions and Strategic Plan",
+  "stream": "Both",
+  "previous": "ECC-PLAN-2026-001",
+  "bytes": 148242
+ },
+ {
+  "file": "ECC-02-01_v1.0.pdf",
+  "code": "ECC-02-01",
+  "title": "MCFD Residential Care Program Manual",
+  "stream": "MCFD",
+  "previous": "ECC-RC-POL-2026-003",
+  "bytes": 340930
+ },
+ {
+  "file": "ECC-02-02_v1.0.pdf",
+  "code": "ECC-02-02",
+  "title": "Behaviour Support Policy and Procedure Manual",
+  "stream": "Both",
+  "previous": "ECC-BSP-2026-001",
+  "bytes": 210746
+ },
+ {
+  "file": "ECC-02-03_v1.0.pdf",
+  "code": "ECC-02-03",
+  "title": "Restraint and Seclusion Policy",
+  "stream": "Both",
+  "previous": "ECC-RS-2026-001",
+  "bytes": 93659
+ },
+ {
+  "file": "ECC-02-04_v1.0.pdf",
+  "code": "ECC-02-04",
+  "title": "Cultural Safety and Gender-Affirming Care Manual",
+  "stream": "Both",
+  "previous": "ECC-CSGA-2026-001",
+  "bytes": 149486
+ },
+ {
+  "file": "ECC-02-05_v1.0.pdf",
+  "code": "ECC-02-05",
+  "title": "Health Care Consent Policy Manual",
+  "stream": "Both",
+  "previous": "ECC-HC-2026-001",
+  "bytes": 157936
+ },
+ {
+  "file": "ECC-02-06_v1.0.pdf",
+  "code": "ECC-02-06",
+  "title": "Medication Administration Manual",
+  "stream": "Both",
+  "previous": "ECC-MED-2026-001",
+  "bytes": 201356
+ },
+ {
+  "file": "ECC-02-07_v1.0.pdf",
+  "code": "ECC-02-07",
+  "title": "Medication Administration Implementation Checklist",
+  "stream": "Both",
+  "previous": "ECC-MED-2026-001-IMP",
+  "bytes": 103394
+ },
+ {
+  "file": "ECC-02-08_v1.0.pdf",
+  "code": "ECC-02-08",
+  "title": "Nutrition, Illness and Infection Prevention Policy Manual",
+  "stream": "Both",
+  "previous": "ECC-NIP-2026-001",
+  "bytes": 167781
+ },
+ {
+  "file": "ECC-02-09_v1.0.pdf",
+  "code": "ECC-02-09",
+  "title": "Illness, Injury and Medical Emergency Policy Manual",
+  "stream": "Both",
+  "previous": "ECC-IIME-2026-001",
+  "bytes": 141514
+ },
+ {
+  "file": "ECC-02-10_v1.0.pdf",
+  "code": "ECC-02-10",
+  "title": "Rights, Respect and Dignity Policy",
+  "stream": "CLBC",
+  "previous": "ECC-RIGHTS-POL-2026-001",
+  "bytes": 75321
+ },
+ {
+  "file": "ECC-03-01_v1.0.pdf",
+  "code": "ECC-03-01",
+  "title": "Schedule of Services and Daily Program Schedule Policy",
+  "stream": "Both",
+  "previous": "ECC-SOS-2026-001",
+  "bytes": 91982
+ },
+ {
+  "file": "ECC-03-02_v1.0.pdf",
+  "code": "ECC-03-02",
+  "title": "1-2 Bed Home Opening Compliance Binder",
+  "stream": "Both",
+  "previous": "ECC-12BED-2026-001",
+  "bytes": 95289
+ },
+ {
+  "file": "ECC-03-03_v1.0.pdf",
+  "code": "ECC-03-03",
+  "title": "Accessibility Plan and Barrier Removal Policy",
+  "stream": "Both",
+  "previous": "ECC-ACCESS-POL-2026-001",
+  "bytes": 83329
+ },
+ {
+  "file": "ECC-03-04_v1.0.pdf",
+  "code": "ECC-03-04",
+  "title": "Complaint Resolution Policy",
+  "stream": "CLBC",
+  "previous": "ECC-RC-COMP-2026-001",
+  "bytes": 69334
+ },
+ {
+  "file": "ECC-03-05_v1.0.pdf",
+  "code": "ECC-03-05",
+  "title": "Resident Absence and Staffing Adjustment Policy",
+  "stream": "Both",
+  "previous": null,
+  "bytes": 58080
+ },
+ {
+  "file": "ECC-04-01_v1.0.pdf",
+  "code": "ECC-04-01",
+  "title": "Human Resources Policy Binder",
+  "stream": "Both",
+  "previous": "ECC-HR-POL-2026-001",
+  "bytes": 342502
+ },
+ {
+  "file": "ECC-04-02_v1.0.pdf",
+  "code": "ECC-04-02",
+  "title": "Workers Handbook",
+  "stream": "Both",
+  "previous": "ECC-WH-2026-001",
+  "bytes": 171621
+ },
+ {
+  "file": "ECC-04-03_v1.0.pdf",
+  "code": "ECC-04-03",
+  "title": "Staff Code of Conduct and Zero Tolerance Standards",
+  "stream": "Both",
+  "previous": "ECC-HR-COC-2026-001",
+  "bytes": 70867
+ },
+ {
+  "file": "ECC-04-04_v1.0.pdf",
+  "code": "ECC-04-04",
+  "title": "Bullying and Harassment Prevention Policy",
+  "stream": "Both",
+  "previous": "ECC-HR-BH-2026-001",
+  "bytes": 64911
+ },
+ {
+  "file": "ECC-04-05_v1.0.pdf",
+  "code": "ECC-04-05",
+  "title": "Investigation, Removal from Duty and Discipline Procedure",
+  "stream": "Both",
+  "previous": "ECC-HR-DISC-2026-001",
+  "bytes": 74365
+ },
+ {
+  "file": "ECC-04-06_v1.0.pdf",
+  "code": "ECC-04-06",
+  "title": "Employment Terms, Probation and Termination Policy",
+  "stream": "Both",
+  "previous": "ECC-HR-EMP-2026-001",
+  "bytes": 94471
+ },
+ {
+  "file": "ECC-04-07_v1.0.pdf",
+  "code": "ECC-04-07",
+  "title": "Recruitment, Selection and Hiring Policy",
+  "stream": "Both",
+  "previous": null,
+  "bytes": 56004
+ },
+ {
+  "file": "ECC-04-08_v1.0.pdf",
+  "code": "ECC-04-08",
+  "title": "Onboarding and Policy Sign-Off Policy",
+  "stream": "Both",
+  "previous": "ECC-HR-ONB-2026-001",
+  "bytes": 66001
+ },
+ {
+  "file": "ECC-04-09_v1.0.pdf",
+  "code": "ECC-04-09",
+  "title": "New Care Worker Orientation Manual",
+  "stream": "Both",
+  "previous": "ECC-ORI-2026-001",
+  "bytes": 166436
+ },
+ {
+  "file": "ECC-04-10_v1.0.pdf",
+  "code": "ECC-04-10",
+  "title": "Comprehensive Residential Staff Binder",
+  "stream": "Both",
+  "previous": "ECC-STAFF-BND-2026-001",
+  "bytes": 108642
+ },
+ {
+  "file": "ECC-04-11_v1.0.pdf",
+  "code": "ECC-04-11",
+  "title": "Performance and Impact Score Policy",
+  "stream": "Both",
+  "previous": "ECC-HR-PERF-2026-001",
+  "bytes": 89000
+ },
+ {
+  "file": "ECC-04-12_v1.0.pdf",
+  "code": "ECC-04-12",
+  "title": "Volunteer and Natural Support Screening Procedure",
+  "stream": "CLBC",
+  "previous": "ECC-VOL-2026-001",
+  "bytes": 63441
+ },
+ {
+  "file": "ECC-04-13_v1.0.pdf",
+  "code": "ECC-04-13",
+  "title": "Employment Contract - Care Worker (Template)",
+  "stream": "Both",
+  "previous": "ECC-CON-2026-001",
+  "bytes": 149131
+ },
+ {
+  "file": "ECC-05-01_v1.0.pdf",
+  "code": "ECC-05-01",
+  "title": "Finance and Administration Manual",
+  "stream": "Both",
+  "previous": "ECC-FIN-2026-001",
+  "bytes": 178106
+ },
+ {
+  "file": "ECC-05-02_v1.0.pdf",
+  "code": "ECC-05-02",
+  "title": "Payroll, Timekeeping and Overtime Policy",
+  "stream": "Both",
+  "previous": "ECC-PAY-2026-001",
+  "bytes": 74023
+ },
+ {
+  "file": "ECC-05-03_v1.0.pdf",
+  "code": "ECC-05-03",
+  "title": "Insurance Policy Register and Manual",
+  "stream": "Both",
+  "previous": "ECC-INS-REG-2026-001",
+  "bytes": 70170
+ },
+ {
+  "file": "ECC-05-04_v1.0.pdf",
+  "code": "ECC-05-04",
+  "title": "Records Management and Retention Policy",
+  "stream": "Both",
+  "previous": "ECC-REC-POL-2026-001",
+  "bytes": 77615
+ },
+ {
+  "file": "ECC-06-01_v1.0.pdf",
+  "code": "ECC-06-01",
+  "title": "Quality Assurance Manual - Residential Care",
+  "stream": "Both",
+  "previous": "ECC-QA-RC-2026-001",
+  "bytes": 142387
+ },
+ {
+  "file": "ECC-06-02_v1.0.pdf",
+  "code": "ECC-06-02",
+  "title": "Quality Assurance Binder - Residential Care",
+  "stream": "Both",
+  "previous": "ECC-QA-CY-2026-001",
+  "bytes": 157617
+ },
+ {
+  "file": "ECC-06-03_v1.0.pdf",
+  "code": "ECC-06-03",
+  "title": "Outcome Measurement and Person-Centred Review Procedure",
+  "stream": "CLBC",
+  "previous": "ECC-QA-OM-2026-001",
+  "bytes": 69372
+ },
+ {
+  "file": "ECC-06-04_v1.0.pdf",
+  "code": "ECC-06-04",
+  "title": "MCFD and CLBC Requirements Register by Domain",
+  "stream": "Both",
+  "previous": "ECC-REQREG-2026-001",
+  "bytes": 114668
+ },
+ {
+  "file": "ECC-07-01_v1.0.pdf",
+  "code": "ECC-07-01",
+  "title": "Occupational Health and Safety Program",
+  "stream": "Both",
+  "previous": "ECC-OHS-POL-2026-002",
+  "bytes": 365242
+ },
+ {
+  "file": "ECC-07-02_v1.0.pdf",
+  "code": "ECC-07-02",
+  "title": "Emergency Preparedness and Business Continuity Manual",
+  "stream": "Both",
+  "previous": "ECC-EP-2026-001",
+  "bytes": 221335
+ },
+ {
+  "file": "ECC-07-03_v1.0.pdf",
+  "code": "ECC-07-03",
+  "title": "Emergency Preparedness Policy and Plan (MCFD Accreditation Edition)",
+  "stream": "MCFD",
+  "previous": "ECC-EP-2026-002",
+  "bytes": 304838
+ },
+ {
+  "file": "ECC-08-01_v1.0.pdf",
+  "code": "ECC-08-01",
+  "title": "IT and Cyber Security Policy Manual",
+  "stream": "Both",
+  "previous": "ECC-IT-2026-001",
+  "bytes": 112649
+ },
+ {
+  "file": "ECC-08-02_v1.0.pdf",
+  "code": "ECC-08-02",
+  "title": "Privacy and Confidentiality Policy (PIPA)",
+  "stream": "Both",
+  "previous": null,
+  "bytes": 54405
+ },
+ {
+  "file": "ECC-08-03_v1.0.pdf",
+  "code": "ECC-08-03",
+  "title": "Data Breach Response and Notification Procedure",
+  "stream": "Both",
+  "previous": "ECC-PRIV-BR-2026-001",
+  "bytes": 67365
+ },
+ {
+  "file": "ECC-08-04_v1.0.pdf",
+  "code": "ECC-08-04",
+  "title": "Responsible Use of Artificial Intelligence Policy",
+  "stream": "Both",
+  "previous": "ECC-AI-2026-001",
+  "bytes": 69242
+ },
+ {
+  "file": "ECC-08-05_v1.0.pdf",
+  "code": "ECC-08-05",
+  "title": "Evergreen CRM Care Management System Overview",
+  "stream": "Both",
+  "previous": "ECC-CRM-2026-001",
+  "bytes": 154969
+ },
+ {
+  "file": "ECC-09-01_v1.0.pdf",
+  "code": "ECC-09-01",
+  "title": "Governance, Corporate Compliance and Code of Conduct",
+  "stream": "Both",
+  "previous": "ECC-GOV-2026-001",
+  "bytes": 107437
+ },
+ {
+  "file": "ECC-10-01_v1.0.pdf",
+  "code": "ECC-10-01",
+  "title": "Program Coordinator Manual",
+  "stream": "Both",
+  "previous": "ECC-PC-MAN-2026-001",
+  "bytes": 186838
+ },
+ {
+  "file": "ECC-10-02_v1.0.pdf",
+  "code": "ECC-10-02",
+  "title": "Program Manager Manual",
+  "stream": "Both",
+  "previous": "ECC-PM-MAN-2026-001",
+  "bytes": 207659
+ },
+ {
+  "file": "ECC-10-03_v1.0.pdf",
+  "code": "ECC-10-03",
+  "title": "On-Call, Acting Roles and Duty Coverage Policy",
+  "stream": "Both",
+  "previous": null,
+  "bytes": 53623
+ },
+ {
+  "file": "ECC-10-11_v1.0.pdf",
+  "code": "ECC-10-11",
+  "title": "Role Charter - Child and Youth Care Worker",
+  "stream": "MCFD",
+  "previous": "ECC-ROLE-2026-001",
+  "bytes": 65535
+ },
+ {
+  "file": "ECC-10-12_v1.0.pdf",
+  "code": "ECC-10-12",
+  "title": "Role Charter - Community Support Worker",
+  "stream": "CLBC",
+  "previous": "ECC-ROLE-2026-002",
+  "bytes": 64875
+ },
+ {
+  "file": "ECC-10-13_v1.0.pdf",
+  "code": "ECC-10-13",
+  "title": "Role Charter - Team Leader",
+  "stream": "Both",
+  "previous": "ECC-ROLE-2026-003",
+  "bytes": 62307
+ },
+ {
+  "file": "ECC-10-14_v1.0.pdf",
+  "code": "ECC-10-14",
+  "title": "Role Charter - Program Coordinator",
+  "stream": "Both",
+  "previous": "ECC-ROLE-2026-004",
+  "bytes": 64351
+ },
+ {
+  "file": "ECC-10-15_v1.0.pdf",
+  "code": "ECC-10-15",
+  "title": "Role Charter - Program Manager",
+  "stream": "Both",
+  "previous": "ECC-ROLE-2026-005",
+  "bytes": 63858
+ },
+ {
+  "file": "ECC-10-16_v1.0.pdf",
+  "code": "ECC-10-16",
+  "title": "Role Charter - Clinical Lead",
+  "stream": "Both",
+  "previous": "ECC-ROLE-2026-006",
+  "bytes": 61512
+ },
+ {
+  "file": "ECC-10-17_v1.0.pdf",
+  "code": "ECC-10-17",
+  "title": "Role Charter - Human Resources",
+  "stream": "Both",
+  "previous": "ECC-ROLE-2026-007",
+  "bytes": 62034
+ },
+ {
+  "file": "ECC-10-18_v1.0.pdf",
+  "code": "ECC-10-18",
+  "title": "Role Charter - Payroll",
+  "stream": "Both",
+  "previous": "ECC-ROLE-2026-008",
+  "bytes": 61077
+ },
+ {
+  "file": "ECC-10-19_v1.0.pdf",
+  "code": "ECC-10-19",
+  "title": "Role Charter - Director of Operations",
+  "stream": "Both",
+  "previous": "ECC-ROLE-2026-009",
+  "bytes": 61900
+ },
+ {
+  "file": "ECC-10-20_v1.0.pdf",
+  "code": "ECC-10-20",
+  "title": "Role Charter - Executive Director",
+  "stream": "Both",
+  "previous": "ECC-ROLE-2026-010",
+  "bytes": 62252
+ },
+ {
+  "file": "ECC-10-21_v1.0.pdf",
+  "code": "ECC-10-21",
+  "title": "Role Charter - Chief Strategic Officer",
+  "stream": "Both",
+  "previous": "ECC-ROLE-2026-011",
+  "bytes": 61087
+ },
+ {
+  "file": "ECC-10-22_v1.0.pdf",
+  "code": "ECC-10-22",
+  "title": "Role Charter - Chief Executive Officer",
+  "stream": "Both",
+  "previous": "ECC-ROLE-2026-012",
+  "bytes": 61781
+ },
+ {
+  "file": "ECC-10-23_v1.0.pdf",
+  "code": "ECC-10-23",
+  "title": "Role Charter - Board of Directors",
+  "stream": "Both",
+  "previous": "ECC-ROLE-2026-013",
+  "bytes": 59716
+ },
+ {
+  "file": "ECC-11-01_v1.0.pdf",
+  "code": "ECC-11-01",
+  "title": "Policy Interlinkage Map",
+  "stream": "Both",
+  "previous": "ECC-MAP-2026-002",
+  "bytes": 74485
+ }
+]

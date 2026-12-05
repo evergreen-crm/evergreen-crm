@@ -33,7 +33,7 @@ export default async function Impact({ searchParams }) {
   return (
     <main>
       <h1>📈 Impact scores</h1>
-      <p className="muted">Monthly score out of 100 for the people you supervise (policy ECC-HR-PERF-2026-001). Lowest first, so the people who need support are at the top. Visible-only until May 29, 2027.</p>
+      <p className="muted">Monthly score out of 100 for the people you supervise (policy ECC-04-11). Lowest first, so the people who need support are at the top. Visible-only until May 29, 2027.</p>
       <p className="small muted">🌟 Outstanding 95+ · ✅ Strong 90–94 · 👍 Meets 80–89 · ⚠️ Needs improvement 70–79 · 🔴 Concern below 70 · 📉 too few records to band · ▲▼ change from last month · Rate your team by the 5th of each month.</p>
       {sp.ok && <p className="message ok">{sp.ok}</p>}
       {sp.error && <p className="message">{plainError(sp.error)}</p>}

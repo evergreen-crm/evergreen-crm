@@ -51,7 +51,7 @@ export default function ScoreView({ row, history, excuse }) {
   return (
     <>
       <section className="card">
-        <p className="small muted">Visible-only until {fmtDate(VISIBLE_ONLY_UNTIL)}: the score is for information and coaching. It does not change pay, badges or promotion yet (policy ECC-HR-PERF-2026-001).</p>
+        <p className="small muted">Visible-only until {fmtDate(VISIBLE_ONLY_UNTIL)}: the score is for information and coaching. It does not change pay, badges or promotion yet (policy ECC-04-11).</p>
         <div className="row">
           <div><h2>This month</h2><p style={{ fontSize: '1.6em', margin: 0 }}><Band score={row?.score} row={row} /><Trend now={row} before={before} /></p>
             {row && <p className="small muted">Based on {row.items ?? 0} record(s){!enoughItems(row) ? ` – a care worker’s month needs at least ${MIN_ITEMS} to be put in a band` : ''}.</p>}

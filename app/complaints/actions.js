@@ -1,5 +1,5 @@
 'use server';
-// Complaints register (CLBC Complaint Resolution Policy ECC-RC-COMP-2026-001; MCFD SHSS B.2).
+// Complaints register (CLBC Complaint Resolution Policy ECC-03-04; MCFD SHSS B.2).
 // Logging a complaint starts its duties automatically (log, acknowledge in 2 days, resolve in 10, formal review in 30).
 // A complaint about a staff member goes to the level above them and is hidden from them. HR gets a copy.
 import { revalidatePath } from 'next/cache';

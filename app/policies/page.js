@@ -79,7 +79,7 @@ export default async function PoliciesPage({ searchParams }) {
             ))}
           </tbody>
         </table>
-        <p className="small"><strong>How to read a file name</strong> — <code>D03_ECC-SOS-2026-001_Schedule_of_Services_v1.2_BOTH</code>:</p>
+        <p className="small"><strong>How to read a file name</strong> — <code>D03_ECC-03-01_Schedule_of_Services_v1.2_BOTH</code>:</p>
         <ul className="small">
           <li><strong>D03</strong> – domain (Program Operations) · <strong>ECC</strong> – Evergreen Community Care · <strong>SOS</strong> – short code of the document</li>
           <li><strong>2026</strong> – year first created · <strong>001</strong> – number when two documents share a short code (EP-001, EP-002)</li>
@@ -93,7 +93,7 @@ export default async function PoliciesPage({ searchParams }) {
         <Link href={`/policies?program=CLBC${dom ? `&domain=${dom}` : ''}`} className={prog === 'CLBC' ? 'on' : ''}>CLBC (adults)</Link>
         <Link href={`/policies?program=Both${dom ? `&domain=${dom}` : ''}`} className={prog === 'Both' ? 'on' : ''}>Both only</Link>
       </nav>
-      {dom && <p className="small no-print">Showing domain <strong>{domainLabel(DOMAINS.find((d) => d.key === dom))}</strong> · <Link href={link({})}>Show all domains</Link></p>}
+      {dom && <p className="small no-print">Showing category <strong>{domainLabel(DOMAINS.find((d) => d.key === dom))}</strong> · <Link href={link({})}>Show all categories</Link></p>}
       {groupList.map(([cat, list]) => (
         <section key={cat}>
           <h2>{cat}</h2>

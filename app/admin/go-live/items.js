@@ -2,10 +2,10 @@
 export const GOLIVE_GROUPS = [
   ['Legal review', [
     ['lawyer_handbook', 'Lawyer reviewed the Staff Rules and Regulations Handbook'],
-    ['lawyer_offer', 'Lawyer reviewed offer letter version 3 (employment agreement) and contract ECC-CON-2026-001'],
+    ['lawyer_offer', 'Lawyer reviewed offer letter version 3 (employment agreement) and contract ECC-04-13'],
     ['lawyer_policy_lock', 'Lawyer reviewed the policy lock (staff can’t reopen signed policies) and signature records'],
     ['lawyer_abuse_form', 'Lawyer reviewed the suspected abuse or neglect report wording (CFCSA s.14, Adult Guardianship Act)'],
-    ['lawyer_bullying', 'Lawyer reviewed the Bullying and Harassment Prevention Policy ECC-HR-BH-2026-001'],
+    ['lawyer_bullying', 'Lawyer reviewed the Bullying and Harassment Prevention Policy ECC-04-04'],
     ['lawyer_jobs', 'Lawyer reviewed the online job application questions (BC Human Rights Code)'],
   ]],
   ['Accounts and paid plans', [

@@ -79,7 +79,7 @@ export default async function Requirements({ supabase, resident }) {
         </div>
       ))}
       <p className="muted small">
-        MCFD items follow Evergreen's MCFD Residential Care Policy Manual (ECC-RC-POL-2024-001). CLBC items follow CLBC's
+        MCFD items follow Evergreen's MCFD Residential Care Policy Manual (ECC-02-01). CLBC items follow CLBC's
         Critical Incidents requirements plus Evergreen standards. Confirm against your licence and CLBC contract.
       </p>
     </section>
