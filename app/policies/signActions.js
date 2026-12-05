@@ -44,6 +44,8 @@ export async function signPolicy({ policy_id, version_id, name, image, values, a
 
   const { data: pol } = await supabase.from('policies').select('id, title, code, current_version_id, require_signature').eq('id', policy_id).maybeSingle();
   if (!pol || pol.current_version_id !== version_id) return { error: 'This version is no longer the current one. Please reload the page.' };
+  const { data: mine } = await supabase.rpc('policy_is_mine', { pid: policy_id });
+  if (mine !== true) return { error: 'This policy is not assigned to your program or job, so you don’t sign it. You can still read it.' };
   const { data: ver } = await supabase.from('policy_versions').select('id, version_label, effective_date, file_path, file_name, fields').eq('id', version_id).maybeSingle();
   if (!ver?.file_path || !(/\.pdf$/i.test(ver.file_path) || /\.pdf$/i.test(ver.file_name ?? ''))) return { error: 'This version can’t be signed on screen. Ask your administrator to upload a PDF.' };
   // Boxes are optional. Without a signature box, the signature goes in the strip on the last page.
