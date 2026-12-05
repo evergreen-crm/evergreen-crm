@@ -33,7 +33,9 @@ export default async function AwayPage({ searchParams }) {
     aways = a.data ?? []; check = c.data ?? []; month = m.data ?? [];
   }
   const nm = (r) => [r?.preferred_name || r?.first_name, r?.last_name ? `${r.last_name[0]}.` : ''].filter(Boolean).join(' ');
-  const flagged = check.filter((r) => r.away > 0 || r.booked !== r.suggested);
+  // Only days that an away touches, or where more staff are booked than the youth at home need (gaps are on the schedule).
+  const flagged = check.filter((r) => r.away > 0 || r.booked > r.suggested);
+  const noSchedule = check.length > 0 && check.every((r) => r.booked === 0);
   const emptyHours = month.filter((r) => r.home_now === 0 && r.residents > 0 && r.booked > 0).reduce((n, r) => n + r.booked * 8, 0);
   const extraHours = month.filter((r) => r.away > 0 && r.booked > r.suggested).reduce((n, r) => n + (r.booked - r.suggested) * 8, 0);
 
@@ -78,6 +80,7 @@ export default async function AwayPage({ searchParams }) {
         <section>
           <h2>Staffing check · next 14 days</h2>
           <p className="small muted">“Suggested” is for the youth who are home. Always check each youth’s plan and the house contract: the stricter rule wins. A missing youth counts as home.</p>
+          {noSchedule && <p className="message small">No staff are booked at this house in the next 14 days yet, so the check can only show the days youth are away. Build the schedule under Schedule → Staffing & lines.</p>}
           {flagged.length === 0 ? <p className="muted">Nothing to change: staffing matches the youth at home every shift.</p> : (
             <div className="table-wrap"><table>
               <thead><tr><th>Day</th><th>Shift</th><th>Youth home</th><th>Staff booked</th><th>Suggested</th><th>What to do</th></tr></thead>
