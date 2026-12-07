@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { requireUser } from '@/lib/auth';
 import { addDaysISO, todayISO, fmtDate, fmtDateTime } from '@/lib/options';
+import { localDate } from '@/lib/payroll';
 import { COLUMNS } from '@/lib/payroll';
 import { loadPayroll, canExportPayroll } from '@/lib/payrollData';
 
@@ -95,6 +96,30 @@ export default async function PayrollExport({ searchParams }) {
           </table>
         </div>
       )}
+
+      <section className="card" id="coverage">
+        <h2 style={{ marginTop: 0 }}>🔁 Coverage and overtime this pay period</h2>
+        {(() => {
+          const otH = data.otApproved.reduce((a, e) => a + Number(e.ot_hours), 0);
+          const swH = data.swaps.reduce((a, w) => a + Number(w.shift_hours), 0);
+          return (
+            <>
+              <div className="stats">
+                <div className="stat"><strong>{swH.toFixed(2)}</strong><span>hours covered by coordinator / manager swaps ({data.swaps.length} shifts) — no overtime</span></div>
+                <div className={`stat ${otH ? 'warn' : ''}`}><strong>{otH.toFixed(2)}</strong><span>overtime hours approved ({data.otApproved.length} shifts)</span></div>
+              </div>
+              {data.otApproved.length > 0 && (
+                <ul className="list compact small">{data.otApproved.map((e) => <li key={e.id}><span>{e.full_name} · {fmtDate(localDate(e.clock_in))} · {Number(e.ot_hours).toFixed(2)} h overtime · approved by {e.ot_by_name} — {e.ot_reason}</span></li>)}</ul>
+              )}
+              {data.swaps.length > 0 && (
+                <ul className="list compact small">{data.swaps.map((w, i) => <li key={i}><span>🔁 {w.full_name} covered {w.shift_label ?? 'a shift'} {fmtDate(w.shift_date)} at {houseName(w.home_id)} · office day {fmtDate(w.office_date)} cut by {Number(w.shift_hours).toFixed(2)} h</span></li>)}</ul>
+              )}
+              {swH >= 24 && <p className="message">Coordinators and managers covered {swH.toFixed(0)} hours this pay period. That is a sign the houses need more relief staff — consider hiring (HR → Jobs).</p>}
+              <p className="muted small">Cover order for an open shift: relief staff without overtime → a coordinator swap → a Program Manager swap → overtime last (a Program Manager approves it with a reason).</p>
+            </>
+          );
+        })()}
+      </section>
 
       <section className="card no-print">
         <h2 style={{ marginTop: 0 }}>Files for the payroll provider{house ? ` — ${house === 'none' ? 'no house' : houseName(house)}` : ' — all houses'}</h2>

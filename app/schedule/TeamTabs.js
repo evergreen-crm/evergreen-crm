@@ -1,10 +1,10 @@
 // Automatic schedule tabs: My shifts, Open shifts, Time off, Teams. Server components.
 import Link from 'next/link';
 import { addDaysISO, fmtDate, fmtTime, todayISO } from '@/lib/options';
-import { levelOf } from '@/lib/levels';
+import { levelOf, groupOf, levelName } from '@/lib/levels';
 import NotReady from '@/app/components/NotReady';
 import { PRESETS } from '@/lib/staffing';
-import { saveStaffing, setHouseManagers, assignLine, pickUp, offerShift, decidePickup, requestTimeOff, decideTimeOff, addProtectedDay, removeProtectedDay, fillVacancy } from './teams-actions';
+import { saveStaffing, setHouseManagers, assignLine, pickUp, offerShift, decidePickup, requestTimeOff, decideTimeOff, addProtectedDay, removeProtectedDay, fillVacancy, leaderCover, cancelLeaderSwap } from './teams-actions';
 
 const A = new Set([0, 1, 4, 5, 6, 8, 9, 10, 11]);
 const daysBetween = (a, b) => Math.round((new Date(b + 'T12:00:00Z') - new Date(a + 'T12:00:00Z')) / 864e5);
@@ -141,6 +141,16 @@ export async function OpenTab({ supabase, profile }) {
     supabase.from('shift_pickups').select('id, status, created_at, shifts(shift_date, start_time, end_time, label, homes(name)), asker:to_profile(full_name), owner:from_profile(full_name)').eq('status', 'Pending'),
   ]);
   if (notReady(open.error)) return <NotReady what="Open shifts" file="schedule-teams.sql" />;
+  // Coordinator / manager swap cover (supabase/leader-cover-overtime.sql).
+  const lvl = levelOf(profile);
+  const canSwap = profile.role === 'admin' || (lvl >= 2 && lvl <= 4 && !groupOf(profile));
+  const swapBoss = profile.role === 'admin' || (lvl >= 3 && !groupOf(profile));
+  const [ldr, mySw] = canSwap ? await Promise.all([
+    swapBoss ? supabase.from('profiles').select('id, full_name, level, role').eq('active', true).is('staff_group', null).gte('level', 2).lte('level', 4).order('level').order('full_name') : { data: [] },
+    supabase.from('leader_swaps').select('id, profile_id, shift_date, shift_label, shift_hours, office_date, homes(name), who:profile_id(full_name)').eq('status', 'Planned').gte('shift_date', today).order('shift_date').limit(50),
+  ]) : [{ data: [] }, { data: [] }];
+  const weekdays = (d) => { const w0 = addDaysISO(d, -new Date(d + 'T12:00:00Z').getUTCDay()); return [1, 2, 3, 4, 5].map((i) => addDaysISO(w0, i)).filter((x) => x >= today); };
+  const dname = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-CA', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
   const list = (open.data ?? []).filter((x) => x.profile_id !== profile.id);
   const gaps = list.filter((x) => !x.profile_id && x.open_reason === 'No one on this line yet');
   const real = list.filter((x) => !(!x.profile_id && x.open_reason === 'No one on this line yet'));
@@ -171,11 +181,44 @@ export async function OpenTab({ supabase, profile }) {
               <span><strong>{when(x)}</strong> · {x.label} · {x.homes?.name}
                 <span className="muted small"> · {x.profile_id ? `Offered by ${x.owner?.full_name}${x.offered_note ? ` — “${x.offered_note}”` : ''}` : (x.open_reason ?? 'Open')}</span></span>
               <form action={pickUp}><input type="hidden" name="shift_id" value={x.id} /><button className={x.profile_id ? 'secondary' : ''}>{x.profile_id ? 'Ask to take it' : 'Pick up'}</button></form>
+              {canSwap && (
+                <details style={{ flexBasis: '100%' }}>
+                  <summary className="small">🔁 Cover with an office-day swap (coordinator / manager — no overtime)</summary>
+                  <form action={leaderCover} className="row" style={{ gap: 8, alignItems: 'flex-end' }}>
+                    <input type="hidden" name="shift_id" value={x.id} />
+                    {swapBoss && (
+                      <label>Who covers<select name="profile_id" defaultValue={profile.id}>
+                        {(ldr.data ?? []).map((p) => <option key={p.id} value={p.id}>{p.full_name} ({p.role === 'admin' ? 'Administrator' : levelName(p.level)})</option>)}
+                        {!(ldr.data ?? []).some((p) => p.id === profile.id) && <option value={profile.id}>Me</option>}
+                      </select></label>
+                    )}
+                    <label>Office day to cut<select name="office_date" defaultValue="">
+                      <option value="">Automatic (the shift’s own day if it’s a weekday)</option>
+                      {weekdays(x.shift_date).map((d) => <option key={d} value={d}>{dname(d)}</option>)}
+                    </select></label>
+                    <button>🔁 Cover as a swap</button>
+                  </form>
+                  <p className="muted small">The office day is cut by the shift’s hours, so the week stays at 40. Limits: shifts of 8 hours or less, 2 swaps a week, same Sunday–Saturday week.</p>
+                </details>
+              )}
             </li>
           ))}
         </ul>
         <p className="muted small">Picking up checks your rest and hours first. An open shift is yours straight away; an offered shift needs the Program Coordinator’s OK.</p>
       </section>
+      {canSwap && (
+        <section className="card" id="swaps">
+          <h2 style={{ marginTop: 0 }}>🔁 Coordinator and manager swaps coming up</h2>
+          <p className="small"><strong>Cover order:</strong> 1. relief staff without overtime → 2. a Program Coordinator swap → 3. a Program Manager swap → 4. overtime last (a Program Manager approves it with a reason).</p>
+          {!(mySw.data ?? []).length ? <p className="muted small">None planned.</p> : (
+            <ul className="list compact">{(mySw.data ?? []).map((w) => (
+              <li key={w.id}>
+                <span><strong>{w.who?.full_name}</strong> covers {w.shift_label ?? 'a shift'} {dname(w.shift_date)} · {w.homes?.name ?? ''} <span className="muted small">· office day {dname(w.office_date)} cut by {Number(w.shift_hours)} h</span></span>
+                {(w.profile_id === profile.id || swapBoss) && <form action={cancelLeaderSwap}><input type="hidden" name="id" value={w.id} /><button className="link small">Cancel swap</button></form>}
+              </li>))}</ul>
+          )}
+        </section>
+      )}
       {lead && gaps.length > 0 && (
         <p className="message">👥 {gaps.length} shift{gaps.length === 1 ? '' : 's'} in the next 30 days {gaps.length === 1 ? 'is' : 'are'} on lines with nobody assigned. <Link href="/schedule?tab=teams">Assign staff on Teams & lines →</Link></p>
       )}

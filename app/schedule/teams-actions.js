@@ -111,3 +111,19 @@ export async function fillVacancy(fd) {
   if (error) back('timeoff', msg(error), true);
   back('timeoff', 'Shift filled. The request can be approved once every shift is filled.');
 }
+
+// 🔁 A Program Coordinator / Manager covers an open shift by swapping an office day that week (no overtime).
+export async function leaderCover(fd) {
+  const { supabase } = await requireUser(['admin', 'manager', 'staff']);
+  const { data, error } = await supabase.rpc('leader_cover', { p_shift: s(fd, 'shift_id'), p_profile: s(fd, 'profile_id'), p_office: s(fd, 'office_date') });
+  if (error) back('open', msg(error), true);
+  const od = new Date(data.office_date + 'T12:00:00Z').toLocaleDateString('en-CA', { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'UTC' });
+  back('open', `Covered by ${data.who} as a swap. Office day ${od} is cut by ${data.hours} h, so the week stays at 40 — no overtime. It shows in My Week.`);
+}
+
+export async function cancelLeaderSwap(fd) {
+  const { supabase } = await requireUser(['admin', 'manager', 'staff']);
+  const { error } = await supabase.rpc('cancel_leader_swap', { p_id: s(fd, 'id') });
+  if (error) back('open', msg(error), true);
+  back('open', 'Swap cancelled. The shift is open again and staff were told.');
+}

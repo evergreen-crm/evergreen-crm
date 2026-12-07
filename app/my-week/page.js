@@ -30,6 +30,11 @@ export default async function MyWeek({ searchParams }) {
   const me = view === 'me' ? await getMyWeek(supabase, profile, week) : null;
   const team = view === 'team' ? await getTeamWeek(supabase, profile, week) : null;
   const end = addDaysISO(week, 6);
+  // Coordinator / manager office-day swaps this week (supabase/leader-cover-overtime.sql).
+  const { data: swapsWk } = view === 'me'
+    ? await supabase.from('leader_swaps').select('id, shift_date, shift_label, shift_hours, office_date, homes(name)').eq('profile_id', profile.id).eq('status', 'Planned')
+        .or(`and(shift_date.gte.${addDaysISO(week, -1)},shift_date.lte.${end}),and(office_date.gte.${week},office_date.lte.${end})`).order('shift_date')
+    : { data: [] };
 
   return (
     <main>
@@ -45,6 +50,14 @@ export default async function MyWeek({ searchParams }) {
 
       {me && (
         <>
+          {(swapsWk ?? []).length > 0 && (
+            <section className="card">
+              <h2 style={{ marginTop: 0 }}>🔁 My swaps this week</h2>
+              <ul className="list compact">{swapsWk.map((w) => (
+                <li key={w.id}><span>Covering <strong>{w.shift_label ?? 'a shift'}</strong> on {fmtDate(w.shift_date)} at {w.homes?.name ?? ''} → office day <strong>{fmtDate(w.office_date)}</strong> is {Number(w.shift_hours) >= 8 ? 'off' : `${Number(w.shift_hours)} h shorter`}</span></li>))}</ul>
+              <p className="muted small">The shift replaces office hours, so your week stays at 40 — no overtime. Ask your Program Manager to move the office day if needed.</p>
+            </section>
+          )}
           <section className="card">
             <div className="row">
               <div><div className="small muted">Shifts</div><div style={{ fontSize: '1.5em' }}>🕒 {me.shiftCount}</div></div>

@@ -20,7 +20,7 @@ export default async function Sheets({ searchParams }) {
   const { supabase, profile } = await requireUser(['admin', 'manager', 'staff']);
   if (!canExportPayroll(profile)) redirect('/timesheet');
   const data = await loadPayroll(supabase, sp.p ?? addDaysISO(todayISO(), -14));
-  const { period, houseName, stats } = data;
+  const { period, houseName, stats, approverName } = data;
   const house = sp.house || '';
   const rows = house ? data.byHouse.filter((r) => (r.home_id ?? '') === (house === 'none' ? '' : house)) : data.rows;
   const days = Array.from({ length: 14 }, (_, i) => addDaysISO(period.start, i));
@@ -47,7 +47,7 @@ export default async function Sheets({ searchParams }) {
             </div>
           </div>
           <table className="matrix" style={{ display: 'table', width: '100%', borderCollapse: 'collapse', marginTop: 8 }}>
-            <thead><tr>{['Date', 'Day', 'In', 'Out', 'Break', 'Hours', 'House'].map((h) => <th key={h} style={{ ...cell, textAlign: 'left' }}>{h}</th>)}</tr></thead>
+            <thead><tr>{['Date', 'Day', 'In', 'Out', 'Break', 'Hours', 'House', 'Approved by'].map((h) => <th key={h} style={{ ...cell, textAlign: 'left' }}>{h}</th>)}</tr></thead>
             <tbody>
               {days.map((d, i) => {
                 const es = r.days?.[d] ?? [];
@@ -58,11 +58,11 @@ export default async function Sheets({ searchParams }) {
                     <td style={{ ...cell, ...week }}>{j === 0 && !es.length ? fmtDate(d) : ''}</td><td style={{ ...cell, ...week }}>{j === 0 && !es.length ? dow(d) : ''}</td>
                     <td style={{ ...cell, ...week }} colSpan={3}><em>{l.pay_type}</em></td>
                     <td style={{ ...cell, ...week }}><strong>{l.hours.toFixed(2)}</strong></td>
-                    <td style={{ ...cell, ...week }}>{houseName(l.home_id)}</td>
+                    <td style={{ ...cell, ...week }}>{houseName(l.home_id)}</td><td style={{ ...cell, ...week }}></td>
                   </tr>));
                 if (!es.length && ls.length) return leaveRows;
                 if (!es.length) return (
-                  <tr key={d}><td style={{ ...cell, ...week }}>{fmtDate(d)}</td><td style={{ ...cell, ...week }}>{dow(d)}</td><td style={{ ...cell, ...week }} colSpan={5} className="muted">{statDay.get(d) ? `${statDay.get(d)} (stat holiday)` : '—'}</td></tr>);
+                  <tr key={d}><td style={{ ...cell, ...week }}>{fmtDate(d)}</td><td style={{ ...cell, ...week }}>{dow(d)}</td><td style={{ ...cell, ...week }} colSpan={6} className="muted">{statDay.get(d) ? `${statDay.get(d)} (stat holiday)` : '—'}</td></tr>);
                 return es.map((e, j) => (
                   <tr key={d + j}>
                     <td style={{ ...cell, ...week }}>{j === 0 ? fmtDate(d) : ''}</td><td style={{ ...cell, ...week }}>{j === 0 ? dow(d) : ''}</td>
@@ -70,6 +70,7 @@ export default async function Sheets({ searchParams }) {
                     <td style={{ ...cell, ...week }}>{e.break_minutes ? `${e.break_minutes} min` : '—'}</td>
                     <td style={{ ...cell, ...week }}><strong>{e.hours.toFixed(2)}</strong></td>
                     <td style={{ ...cell, ...week }}>{houseName(e.home_id)}{statDay.get(d) ? ' · stat holiday' : ''}</td>
+                    <td style={{ ...cell, ...week }}>{e.approved_by ? `✓ ${approverName(e.approved_by)}` : ''}{e.ot_hours > 0 ? ` · OT ${e.ot_hours.toFixed(2)} h OK’d` : ''}</td>
                   </tr>)).concat(leaveRows);
               })}
             </tbody>
@@ -82,7 +83,10 @@ export default async function Sheets({ searchParams }) {
           <p className="small muted" style={{ marginTop: 6 }}>Overtime is worked out the B.C. Employment Standards way: after 8 hours a day (double after 12) and after 40 hours in a Sunday-to-Saturday week. Hours on a stat holiday at time and a half.</p>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24, marginTop: 18 }}>
             <div><div style={{ borderBottom: '1px solid #333', height: 28 }} /><span className="small">Staff member — I confirm these hours are correct · Date</span></div>
-            <div><div style={{ borderBottom: '1px solid #333', height: 28 }} /><span className="small">Program Coordinator / Manager — approved · Date</span></div>
+            <div>{(r.approvers ?? []).length
+              ? <div style={{ borderBottom: '1px solid #333', minHeight: 28, paddingTop: 6 }}><strong>✓ Approved in the CRM by {r.approvers.join(', ')}</strong></div>
+              : <div style={{ borderBottom: '1px solid #333', height: 28 }} />}
+              <span className="small">Program Coordinator / Manager — approved (signed in, recorded with date and time)</span></div>
           </div>
         </section>
       ))}
