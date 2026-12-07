@@ -2,6 +2,7 @@
 import { savePosting } from './actions';
 import { EMPLOYMENT_TYPES, SHIFT_TEAMS, REGIONS } from '@/lib/jobs';
 import { POSITIONS, positionKeyFor } from '@/lib/questionnaire';
+import { BC_PLACES } from '@/lib/bcPlaces';
 
 export default function PostingForm({ p = {}, positions = [], disabled = false }) {
   return (
@@ -26,8 +27,9 @@ export default function PostingForm({ p = {}, positions = [], disabled = false }
           <label>Program
             <select name="program" defaultValue={p.program ?? 'Both'}><option value="MCFD">MCFD (children and youth)</option><option value="CLBC">CLBC (adults)</option><option value="Both">Both</option></select>
           </label>
-          <label>Region (Careers page tab)<select name="region" defaultValue={p.region ?? ''}><option value="">Pick from the city</option>{REGIONS.map((r) => <option key={r}>{r}</option>)}</select></label>
-          <label>House or area<input name="location" maxLength={120} defaultValue={p.location ?? ''} placeholder="e.g. Surrey" /></label>
+          <label>Region (Careers page tab)<select name="region" defaultValue={p.region ?? ''}><option value="">Automatic (from the city or town)</option>{REGIONS.map((r) => <option key={r}>{r}</option>)}</select></label>
+          <label>City or town (start typing)<input name="location" list="bc-places" maxLength={120} defaultValue={p.location ?? ''} placeholder="e.g. Surrey" autoComplete="off" />
+            <datalist id="bc-places">{BC_PLACES.map((x) => <option key={x.name} value={x.name}>{x.region}</option>)}</datalist></label>
         </div>
         <div className="row">
           <label>Full-time or part-time

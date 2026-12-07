@@ -10,6 +10,7 @@ import { createAdminClient, adminKey } from '@/lib/supabase/admin';
 import { emailPrescreenLink } from '@/lib/prescreenLink';
 import { sendJobAlerts } from '@/lib/jobAlerts';
 import { questionnaireFor } from '@/lib/questionnaire';
+import { regionFor } from '@/lib/jobs';
 
 const t = (fd, k, max = 4000) => { const v = fd.get(k); return typeof v === 'string' && v.trim() !== '' ? v.trim().slice(0, max) : null; };
 const num = (fd, k) => { const v = t(fd, k); const n = v === null ? null : Number(v.replace(/[$,\s]/g, '')); return Number.isFinite(n) && n > 0 ? n : null; };
@@ -38,6 +39,7 @@ export async function savePosting(fd) {
     region: REGIONS.includes(t(fd, 'region')) ? t(fd, 'region') : null,
     questionnaire: ['cyw', 'pc', 'pm', 'director', 'hr', 'hs', 'relief'].includes(t(fd, 'questionnaire')) ? t(fd, 'questionnaire') : null,
   };
+  if (!row.region && row.location) { const r = regionFor({ location: row.location }); if (r !== 'Several regions') row.region = r; }
   if (!row.title) back('error=' + encodeURIComponent('Enter a job title.'));
   if (row.wage_min && row.wage_max && row.wage_max < row.wage_min) back('error=' + encodeURIComponent('The top of the wage range is lower than the bottom.'));
   const { data, error } = id
