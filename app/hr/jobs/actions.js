@@ -11,6 +11,7 @@ import { emailPrescreenLink } from '@/lib/prescreenLink';
 import { sendJobAlerts } from '@/lib/jobAlerts';
 import { questionnaireFor } from '@/lib/questionnaire';
 import { regionFor } from '@/lib/jobs';
+import { PATTERNS } from '@/lib/shiftPattern';
 
 const t = (fd, k, max = 4000) => { const v = fd.get(k); return typeof v === 'string' && v.trim() !== '' ? v.trim().slice(0, max) : null; };
 const num = (fd, k) => { const v = t(fd, k); const n = v === null ? null : Number(v.replace(/[$,\s]/g, '')); return Number.isFinite(n) && n > 0 ? n : null; };
@@ -39,6 +40,14 @@ export async function savePosting(fd) {
     region: REGIONS.includes(t(fd, 'region')) ? t(fd, 'region') : null,
     questionnaire: ['cyw', 'pc', 'pm', 'director', 'hr', 'hs', 'relief'].includes(t(fd, 'questionnaire')) ? t(fd, 'questionnaire') : null,
   };
+  row.shift_pattern = PATTERNS[t(fd, 'shift_pattern')] ? t(fd, 'shift_pattern') : null;
+  if (row.shift_pattern) {   // the pattern sets the job type and, if blank, the hours (Dec 7 2026)
+    const pt = PATTERNS[row.shift_pattern];
+    row.employment_type = pt.type;
+    if (!row.hours_per_week && pt.hours) row.hours_per_week = pt.hours;
+    if (row.shift_pattern === 'office') row.shift_team = null;
+    if (row.shift_pattern === 'relief') row.shift_team = row.shift_team ?? 'Any';
+  }
   if (!row.region && row.location) { const r = regionFor({ location: row.location }); if (r !== 'Several regions') row.region = r; }
   if (!row.title) back('error=' + encodeURIComponent('Enter a job title.'));
   if (row.wage_min && row.wage_max && row.wage_max < row.wage_min) back('error=' + encodeURIComponent('The top of the wage range is lower than the bottom.'));
