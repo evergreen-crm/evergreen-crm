@@ -54,7 +54,8 @@ export default async function PayrollExport({ searchParams }) {
     if (f.role) rs = rs.filter((r) => r.role_group === f.role);
     return { id, people: new Set(rs.map((r) => r.profile_id)).size, hours: rs.reduce((a, r) => a + r.total, 0), cost: rs.reduce((a, r) => a + (r.cost ?? 0), 0) };
   }).filter((h) => h.people);
-  const missing = data.noHours.filter((p) => (!house || (p.home_id ?? 'none') === house) && (!f.role || p.role_group === f.role) && (!f.person || p.profile_id === f.person));
+  const missing = house ? [] : data.noHours.filter((p) => (!f.role || p.role_group === f.role) && (!f.person || p.profile_id === f.person));
+  const zeroRows = rows.filter((r) => r.zero);
   const scope = [house ? (house === 'none' ? 'no house recorded' : houseName(house)) : 'all houses', f.person ? (data.people.find((p) => p.id === f.person)?.full_name ?? 'one person') : null, f.role ? ROLE_GROUPS.find((g) => g.key === f.role)?.name : null].filter(Boolean).join(' · ');
 
   return (
@@ -97,7 +98,7 @@ export default async function PayrollExport({ searchParams }) {
           <button>Show report</button>
           {(house || f.role || f.person) && <Link className="small" href={`/timesheet/export?${rangeQuery(period)}`}>Clear filters</Link>}
         </form>
-        <p className="muted small" style={{ marginBottom: 0 }}>Pick any dates (up to a year), or a quick pick above. Choose one house to see everyone whose hours were in that house (frontline, coordinators, managers), for that house’s budget and contract. Choose one person for just their hours.</p>
+        <p className="muted small" style={{ marginBottom: 0 }}>Pick any dates (up to a year), or a quick pick above. Choose one house to see everyone on that house team (Program Manager, Program Coordinators, youth workers) with only the hours worked at that house, plus anyone from another house who worked shifts there — for that house’s budget and contract. Choose one person for just their hours.</p>
       </section>
 
       {lastExport && (
@@ -121,7 +122,7 @@ export default async function PayrollExport({ searchParams }) {
       {stats.length > 0 && <p className="small">📅 Stat holiday{stats.length > 1 ? 's' : ''} in these dates: {stats.map((s) => `${s.name} (${fmtDate(s.date)})`).join(', ')}. Stat holiday pay (an average day's pay) is worked out by the payroll provider; the Notes column says who is eligible.</p>}
 
       <div className="stats">
-        <div className="stat"><strong>{new Set(rows.map((r) => r.profile_id)).size}</strong><span>people</span></div>
+        <div className="stat"><strong>{new Set(rows.map((r) => r.profile_id)).size}</strong><span>{house ? `people on the house team${zeroRows.length ? ` (${zeroRows.length} with no hours)` : ''}` : 'people'}</span></div>
         <div className="stat"><strong>{total.toFixed(2)}</strong><span>total hours</span></div>
         <div className="stat"><strong>{(sum('ot15') + sum('ot2')).toFixed(2)}</strong><span>overtime hours</span></div>
         <div className="stat"><strong>{money(cost)}</strong><span>estimated pay{noRate.length ? ` (${noRate.length} without a rate)` : ''}</span></div>
@@ -156,9 +157,9 @@ export default async function PayrollExport({ searchParams }) {
           <table className="wide">
             <thead><tr><th>Staff</th>{house ? null : <th>House(s)</th>}{COLUMNS.map(([k, l]) => <th key={k} className="small">{l}</th>)}<th>Total</th><th>Rate</th><th>Est. pay</th></tr></thead>
             <tbody>{rows.map((r) => (
-              <tr key={r.profile_id + (r.home_id ?? '')}>
+              <tr key={r.profile_id + (r.home_id ?? '')} style={r.zero ? { opacity: 0.7 } : undefined}>
                 <td><Link href={`/timesheet/export?${q({ person: r.profile_id })}`}>{r.full_name}</Link>
-                  <div className="muted small">{r.employee_no}{r.position ? ` · ${r.position}` : ''}</div>
+                  <div className="muted small">{r.employee_no}{r.position ? ` · ${r.position}` : ''}{house ? ` · ${ROLE_GROUPS.find((g) => g.key === r.role_group)?.name ?? ''}` : ''}</div>
                   {(r.notes ?? []).map((n, i) => <div key={i} className="small">ℹ {n}</div>)}</td>
                 {house ? null : <td className="small">{(r.houses ?? [r.home_id]).map((h) => houseName(h)).join(', ')}</td>}
                 {COLUMNS.map(([k]) => <td key={k}>{r[k] ? r[k].toFixed(2) : '—'}</td>)}

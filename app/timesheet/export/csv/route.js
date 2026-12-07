@@ -19,7 +19,7 @@ export async function GET(request) {
   const house = f.house;
   const data = await loadPayroll(supabase, readRange(sp, todayISO()));
   // Batch: always per person and house (department). Summary: per person, or per person and house when a house is chosen.
-  const rows = format === 'batch' ? selectRows({ ...data, rows: data.byHouse }, f) : selectRows(data, f);
+  const rows = format === 'batch' ? selectRows({ ...data, rows: data.byHouse }, f, { team: false }) : selectRows(data, f);
   const total = rows.reduce((a, r) => a + r.total, 0);
   await supabase.from('payroll_exports').insert({
     period_start: data.period.start, period_end: data.period.end, exported_by: user.id,

@@ -26,7 +26,7 @@ export default async function Sheets({ searchParams }) {
   const house = f.house;
   const n = Math.round((new Date(period.end + 'T12:00:00Z') - new Date(period.start + 'T12:00:00Z')) / 864e5) + 1;
   const tooLong = n > 62;
-  const rows = tooLong ? [] : selectRows(data, f);
+  const rows = tooLong ? [] : selectRows(data, f, { team: false });
   const days = Array.from({ length: Math.min(n, 62) }, (_, i) => addDaysISO(period.start, i));
   const statDay = new Map(stats.map((s) => [s.date, s.name]));
   const cell = { border: '1px solid #bbb', padding: '3px 6px', fontSize: '.85rem' };
