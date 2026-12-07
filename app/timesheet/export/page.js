@@ -13,10 +13,15 @@ export default async function PayrollExport({ searchParams }) {
   const { supabase, profile } = await requireUser(['admin', 'manager', 'staff']);
   if (!canExportPayroll(profile)) redirect('/timesheet');
   const today = todayISO();
-  const { period, rows, stats, exports, lastExport, changedSince, notApproved } = await loadPayroll(supabase, sp.p ?? addDaysISO(today, -14));
+  const data = await loadPayroll(supabase, sp.p ?? addDaysISO(today, -14));
+  const { period, stats, exports, lastExport, changedSince, notApproved, homes, houseName } = data;
+  const house = sp.house || '';
+  const rows = house ? data.byHouse.filter((r) => (r.home_id ?? '') === (house === 'none' ? '' : house)) : data.rows;
+  const hq = house ? `&house=${house}` : '';
+  const housesWithHours = [...new Set(data.byHouse.map((r) => r.home_id ?? 'none'))];
   const sum = (k) => rows.reduce((a, r) => a + r[k], 0);
   const total = rows.reduce((a, r) => a + r.total, 0);
-  const link = (d) => `/timesheet/export?p=${d}`;
+  const link = (d) => `/timesheet/export?p=${d}${hq}`;
 
   return (
     <main>
@@ -51,6 +56,21 @@ export default async function PayrollExport({ searchParams }) {
 
       {stats.length > 0 && <p className="small">📅 Stat holiday{stats.length > 1 ? 's' : ''} in this period: {stats.map((s) => `${s.name} (${fmtDate(s.date)})`).join(', ')}. Stat holiday pay (an average day's pay) is worked out by the payroll provider; the Notes column says who is eligible.</p>}
 
+      <form className="row no-print" method="get" style={{ alignItems: 'flex-end' }}>
+        <input type="hidden" name="p" value={period.start} />
+        <label>House
+          <select name="house" defaultValue={house}>
+            <option value="">All houses (one line per person)</option>
+            {homes.map((h) => <option key={h.id} value={h.id}>{h.name}{housesWithHours.includes(h.id) ? '' : ' (no hours)'}</option>)}
+            {housesWithHours.includes('none') && <option value="none">No house recorded</option>}
+          </select>
+        </label>
+        <button className="secondary">Show</button>
+      </form>
+      {!house && data.byHouse.length > 0 && (
+        <p className="small">By house: {housesWithHours.map((id) => { const hrs = data.byHouse.filter((r) => (r.home_id ?? 'none') === id).reduce((a, r) => a + r.total, 0); return <span key={id}><Link href={`/timesheet/export?p=${period.start}&house=${id}`}>{id === 'none' ? 'No house' : houseName(id)}</Link> {hrs.toFixed(2)} h · </span>; })}</p>
+      )}
+
       <div className="stats">
         <div className="stat"><strong>{rows.length}</strong><span>people</span></div>
         <div className="stat"><strong>{total.toFixed(2)}</strong><span>total hours</span></div>
@@ -76,10 +96,20 @@ export default async function PayrollExport({ searchParams }) {
         </div>
       )}
 
-      <p className="no-print">
-        <a className="button" href={`/timesheet/export/csv?p=${period.start}`}>⬇ Download file for the payroll provider (CSV)</a>
-      </p>
-      <p className="muted small">The file opens in Excel and imports into most payroll systems. Salaried Program Coordinators and Program Managers are listed with their hours for the record; pay them by their salary. Each download is recorded below.</p>
+      <section className="card no-print">
+        <h2 style={{ marginTop: 0 }}>Files for the payroll provider{house ? ` — ${house === 'none' ? 'no house' : houseName(house)}` : ' — all houses'}</h2>
+        <p style={{ display: 'flex', flexWrap: 'wrap', gap: '.5rem' }}>
+          <a className="button" href={`/timesheet/export/csv?p=${period.start}&format=batch${hq}`}>⬇ Batch import file (CSV)</a>
+          <a className="button secondary" href={`/timesheet/export/csv?p=${period.start}${hq}`}>⬇ Summary (one row per person, CSV)</a>
+          <Link className="button secondary" href={`/timesheet/export/sheets?p=${period.start}${hq}`}>🖨 2-week timesheets to print and sign</Link>
+        </p>
+        <ul className="small">
+          <li><strong>Batch import file</strong> — the standard payroll import layout: one line per person, house and pay type (Employee Number, Earnings Code, Hours, Department = house). It imports into Dayforce Powerpay (Custom Import), ADP, Wagepoint, Payworks, QuickBooks Payroll and most others: map the columns once and save the template. Earnings codes: REG, OT15, OT20, STAT15, STAT20, SICKPD, SICKUP, VAC, BANK — tell Claude if your provider uses different codes.</li>
+          <li><strong>Summary</strong> — one row per person with every pay type in columns; opens in Excel for checking.</li>
+          <li><strong>2-week timesheets</strong> — one page per person: each day’s clock-in and clock-out, hours, house, the pay-type totals, and lines for the staff member and the Program Coordinator to sign.</li>
+        </ul>
+        <p className="muted small">Choose a house above to get files for that house only (for houses paid or costed separately). Salaried Program Coordinators and Program Managers are listed with their hours for the record; pay them by their salary. Each download is recorded below.</p>
+      </section>
 
       {exports.length > 0 && (
         <details className="card"><summary>Download history for this period ({exports.length})</summary>
