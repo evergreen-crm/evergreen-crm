@@ -51,7 +51,16 @@ export default async function Sheets({ searchParams }) {
             <tbody>
               {days.map((d, i) => {
                 const es = r.days?.[d] ?? [];
+                const ls = r.leave?.[d] ?? [];
                 const week = i === 7 ? { borderTop: '2px solid #555' } : {};
+                const leaveRows = ls.map((l, j) => (
+                  <tr key={d + 'l' + j}>
+                    <td style={{ ...cell, ...week }}>{j === 0 && !es.length ? fmtDate(d) : ''}</td><td style={{ ...cell, ...week }}>{j === 0 && !es.length ? dow(d) : ''}</td>
+                    <td style={{ ...cell, ...week }} colSpan={3}><em>{l.pay_type}</em></td>
+                    <td style={{ ...cell, ...week }}><strong>{l.hours.toFixed(2)}</strong></td>
+                    <td style={{ ...cell, ...week }}>{houseName(l.home_id)}</td>
+                  </tr>));
+                if (!es.length && ls.length) return leaveRows;
                 if (!es.length) return (
                   <tr key={d}><td style={{ ...cell, ...week }}>{fmtDate(d)}</td><td style={{ ...cell, ...week }}>{dow(d)}</td><td style={{ ...cell, ...week }} colSpan={5} className="muted">{statDay.get(d) ? `${statDay.get(d)} (stat holiday)` : '—'}</td></tr>);
                 return es.map((e, j) => (
@@ -61,7 +70,7 @@ export default async function Sheets({ searchParams }) {
                     <td style={{ ...cell, ...week }}>{e.break_minutes ? `${e.break_minutes} min` : '—'}</td>
                     <td style={{ ...cell, ...week }}><strong>{e.hours.toFixed(2)}</strong></td>
                     <td style={{ ...cell, ...week }}>{houseName(e.home_id)}{statDay.get(d) ? ' · stat holiday' : ''}</td>
-                  </tr>));
+                  </tr>)).concat(leaveRows);
               })}
             </tbody>
           </table>
