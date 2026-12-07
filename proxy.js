@@ -4,6 +4,12 @@ import { NextResponse } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 
 export async function proxy(request) {
+  // Dec 7 2026: the portal's address is crm.evergreencommunitycare.com. The old Vercel address sends people there
+  // (same page, same link). Scheduled jobs (/api/) still work on either address.
+  const host = (request.headers.get('host') ?? '').toLowerCase();
+  if (host === 'evergreen-crm-azure.vercel.app' && !request.nextUrl.pathname.startsWith('/api/')) {
+    return NextResponse.redirect(`https://crm.evergreencommunitycare.com${request.nextUrl.pathname}${request.nextUrl.search}`, 308);
+  }
   // Signing out: don't refresh the session here, or a fresh login cookie could be sent back with the sign-out.
   if (request.nextUrl.pathname.startsWith('/auth/signout')) return NextResponse.next({ request });
   // A sign-in link that lands on any page with ?code= (Supabase falls back to the Site URL) goes to the link handler.

@@ -115,7 +115,7 @@ begin
                and not exists (select 1 from ask_indexed i where i.version_id = p.current_version_id))
      or not exists (select 1 from ask_chunks where source = 'help') then
     perform net.http_post(
-      url := 'https://evergreen-crm-azure.vercel.app/api/cron/ask-index',
+      url := 'https://crm.evergreencommunitycare.com/api/cron/ask-index',
       headers := jsonb_build_object('Content-Type', 'application/json',
                                     'x-flush-key', (select decrypted_secret from vault.decrypted_secrets where name = 'urgent_flush_key')),
       body := '{}'::jsonb, timeout_milliseconds := 60000);

@@ -516,7 +516,7 @@ language plpgsql security definer set search_path = public as $$
 begin
   if exists (select 1 from notifications where urgent and emailed_at is null and created_at > now() - interval '6 hours') then
     perform net.http_post(
-      url := 'https://evergreen-crm-azure.vercel.app/api/cron/urgent',
+      url := 'https://crm.evergreencommunitycare.com/api/cron/urgent',
       headers := jsonb_build_object('Content-Type', 'application/json',
                                     'x-flush-key', (select decrypted_secret from vault.decrypted_secrets where name = 'urgent_flush_key')),
       body := '{}'::jsonb, timeout_milliseconds := 20000);
