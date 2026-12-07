@@ -18,7 +18,7 @@ export default function InstallPage() {
       <section className="card">
         <h2>📱 iPhone (Safari)</h2>
         <ol>
-          <li>Open <strong>evergreen-crm-azure.vercel.app</strong> in <strong>Safari</strong> and sign in.</li>
+          <li>Open <strong>crm.evergreencommunitycare.com</strong> in <strong>Safari</strong> and sign in.</li>
           <li>Tap the <strong>Share</strong> button (square with an arrow ↑) at the bottom.</li>
           <li>Scroll down and tap <strong>Add to Home Screen</strong>, then <strong>Add</strong>.</li>
           <li>Open <strong>Evergreen Community Care</strong> from your home screen. It opens full-screen like an app.</li>
@@ -29,7 +29,7 @@ export default function InstallPage() {
       <section className="card">
         <h2>🤖 Android (Chrome)</h2>
         <ol>
-          <li>Open <strong>evergreen-crm-azure.vercel.app</strong> in <strong>Chrome</strong> and sign in.</li>
+          <li>Open <strong>crm.evergreencommunitycare.com</strong> in <strong>Chrome</strong> and sign in.</li>
           <li>Tap <strong>Install</strong> when it pops up — or tap the <strong>⋮</strong> menu → <strong>Install app</strong> (or <strong>Add to Home screen</strong>).</li>
           <li>Open <strong>Evergreen Community Care</strong> from your home screen or app drawer.</li>
         </ol>

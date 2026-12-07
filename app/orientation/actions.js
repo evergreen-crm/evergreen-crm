@@ -11,7 +11,7 @@ import { createAdminClient, adminKey } from '@/lib/supabase/admin';
 import { levelOf, groupOf } from '@/lib/levels';
 import { welcomeEmail } from '@/lib/boardWelcome';
 
-const SITE = (process.env.SITE_URL || 'https://evergreen-crm-azure.vercel.app').replace(/\/$/, '');
+const SITE = (process.env.SITE_URL || 'https://crm.evergreencommunitycare.com').replace(/\/$/, '');
 
 export async function tickStep(formData) {
   const { supabase, profile } = await requireUser(['admin', 'manager', 'staff']);

@@ -57,7 +57,7 @@ export async function addWorker(fd) {
 
   const { data: y } = await supabase.from('residents').select('first_name, preferred_name, last_name').eq('id', rid).maybeSingle();
   const youth = `${y?.preferred_name || y?.first_name || ''} ${(y?.last_name ?? '').slice(0, 1)}.`.trim();
-  const site = (process.env.SITE_URL || process.env.NEXT_PUBLIC_SITE_URL || 'https://evergreen-crm-azure.vercel.app').replace(/\/$/, '');
+  const site = (process.env.SITE_URL || process.env.NEXT_PUBLIC_SITE_URL || 'https://crm.evergreencommunitycare.com').replace(/\/$/, '');
   const sent = await sendEmail({
     to: email,
     subject: 'Evergreen Community Care: your read-only access',

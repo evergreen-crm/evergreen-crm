@@ -19,7 +19,7 @@ export async function remindStaff(fd) {
   if (emailReady()) {
     const { data: p } = await supabase.from('profiles').select('full_name, email').eq('id', id).maybeSingle();
     if (p?.email) {
-      const site = process.env.NEXT_PUBLIC_SITE_URL || 'https://evergreen-crm-azure.vercel.app';
+      const site = process.env.NEXT_PUBLIC_SITE_URL || 'https://crm.evergreencommunitycare.com';
       const r = await sendEmail({
         to: p.email,
         subject: 'Evergreen: you have tasks to finish',

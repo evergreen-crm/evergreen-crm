@@ -19,7 +19,7 @@ const ROLE = (p) => p.role === 'admin' ? 'Administrator' : p.staff_group === 'hr
 async function origin() {
   const h = await headers();
   const host = h.get('x-forwarded-host') ?? h.get('host');
-  return host ? `${h.get('x-forwarded-proto') ?? 'https'}://${host}` : (process.env.SITE_URL || 'https://evergreen-crm-azure.vercel.app').replace(/\/$/, '');
+  return host ? `${h.get('x-forwarded-proto') ?? 'https'}://${host}` : (process.env.SITE_URL || 'https://crm.evergreencommunitycare.com').replace(/\/$/, '');
 }
 
 export async function issueEmploymentLetter(fd) {
