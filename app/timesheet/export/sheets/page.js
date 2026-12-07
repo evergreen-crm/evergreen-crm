@@ -5,10 +5,10 @@ import { redirect } from 'next/navigation';
 import { requireUser } from '@/lib/auth';
 import { addDaysISO, todayISO, fmtDate, TZ } from '@/lib/options';
 import { COLUMNS } from '@/lib/payroll';
-import { loadPayroll, canExportPayroll } from '@/lib/payrollData';
+import { loadPayroll, canExportPayroll, readRange, rangeQuery, selectRows } from '@/lib/payrollData';
 import PrintButton from '@/app/PrintButton';
 
-export const metadata = { title: '2-week timesheets · Evergreen' };
+export const metadata = { title: 'Timesheets · Evergreen' };
 export const dynamic = 'force-dynamic';
 
 const time = (ts) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(ts));
@@ -19,20 +19,24 @@ export default async function Sheets({ searchParams }) {
   const sp = await searchParams;
   const { supabase, profile } = await requireUser(['admin', 'manager', 'staff']);
   if (!canExportPayroll(profile)) redirect('/timesheet');
-  const data = await loadPayroll(supabase, sp.p ?? addDaysISO(todayISO(), -14));
+  const range = readRange(sp, todayISO());
+  const data = await loadPayroll(supabase, range);
   const { period, houseName, stats, approverName } = data;
-  const house = sp.house || '';
-  const rows = house ? data.byHouse.filter((r) => (r.home_id ?? '') === (house === 'none' ? '' : house)) : data.rows;
-  const days = Array.from({ length: 14 }, (_, i) => addDaysISO(period.start, i));
+  const f = { house: sp.house || '', person: sp.person || '', role: sp.role || '' };
+  const house = f.house;
+  const n = Math.round((new Date(period.end + 'T12:00:00Z') - new Date(period.start + 'T12:00:00Z')) / 864e5) + 1;
+  const tooLong = n > 62;
+  const rows = tooLong ? [] : selectRows(data, f);
+  const days = Array.from({ length: Math.min(n, 62) }, (_, i) => addDaysISO(period.start, i));
   const statDay = new Map(stats.map((s) => [s.date, s.name]));
   const cell = { border: '1px solid #bbb', padding: '3px 6px', fontSize: '.85rem' };
 
   return (
     <main>
       <div className="no-print">
-        <p className="small"><Link href={`/timesheet/export?p=${period.start}${house ? `&house=${house}` : ''}`}>← Payroll export</Link></p>
-        <div className="title-row"><h1>🖨 2-week timesheets</h1><PrintButton label="Print all" /></div>
-        <p className="muted">{rows.length} {rows.length === 1 ? 'timesheet' : 'timesheets'} · pay period {fmtDate(period.start)} to {fmtDate(period.end)}{house ? ` · ${house === 'none' ? 'no house recorded' : houseName(house)}` : ' · all houses'}. Only approved hours are shown. Each person prints on their own page.</p>
+        <p className="small"><Link href={`/timesheet/export?${rangeQuery({ ...period, custom: range.custom }, f)}`}>← Payroll report</Link></p>
+        <div className="title-row"><h1>🖨 Timesheets</h1><PrintButton label="Print all" /></div>
+        <p className="muted">{tooLong ? <strong>Printable timesheets are for up to 2 months. Choose shorter dates (the report and the files work for any dates). </strong> : null}{rows.length} {rows.length === 1 ? 'timesheet' : 'timesheets'} · {fmtDate(period.start)} to {fmtDate(period.end)}{house ? ` · ${house === 'none' ? 'no house recorded' : houseName(house)}` : ' · all houses'}. Only approved hours are shown. Each person prints on their own page.</p>
         {!rows.length && <p className="card muted">No approved hours in this pay period.</p>}
       </div>
       {rows.map((r) => (
@@ -43,7 +47,7 @@ export default async function Sheets({ searchParams }) {
               <p className="small" style={{ margin: '2px 0' }}>Employee no. {r.employee_no || '—'} · {r.position || 'Position not set'} · {r.employment_type || ''}{r.program ? ` · ${r.program}` : ''}</p>
             </div>
             <div className="small" style={{ textAlign: 'right' }}>
-              <strong>Evergreen Community Care</strong><br />Pay period {fmtDate(period.start)} – {fmtDate(period.end)}<br />{house ? (house === 'none' ? 'No house recorded' : houseName(house)) : 'All houses'}
+              <strong>Evergreen Community Care</strong><br />{range.custom ? 'Dates' : 'Pay period'} {fmtDate(period.start)} – {fmtDate(period.end)}<br />{house ? (house === 'none' ? 'No house recorded' : houseName(house)) : 'All houses'}
             </div>
           </div>
           <table className="matrix" style={{ display: 'table', width: '100%', borderCollapse: 'collapse', marginTop: 8 }}>
@@ -52,7 +56,7 @@ export default async function Sheets({ searchParams }) {
               {days.map((d, i) => {
                 const es = r.days?.[d] ?? [];
                 const ls = r.leave?.[d] ?? [];
-                const week = i === 7 ? { borderTop: '2px solid #555' } : {};
+                const week = i > 0 && dow(d) === 'Sun' ? { borderTop: '2px solid #555' } : {};
                 const leaveRows = ls.map((l, j) => (
                   <tr key={d + 'l' + j}>
                     <td style={{ ...cell, ...week }}>{j === 0 && !es.length ? fmtDate(d) : ''}</td><td style={{ ...cell, ...week }}>{j === 0 && !es.length ? dow(d) : ''}</td>
