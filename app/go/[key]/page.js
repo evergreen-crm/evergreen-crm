@@ -19,7 +19,7 @@ export default async function Hub({ params }) {
   const menu = buildMenu(profile, { onCall, psRole, orientation });
   const tile = menu.tiles.find((t) => t.key === key);
   const hub = menu.hubs[key];
-  if (!tile || !hub) redirect('/more');
+  if (!hub || (!tile && !hub.items?.length)) redirect('/more');
   return (
     <main className="hub">
       <p className="small no-print"><Link href="/portal">← Home</Link></p>
