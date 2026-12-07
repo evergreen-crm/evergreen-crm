@@ -7,6 +7,7 @@ import { fmtDate } from '@/lib/options';
 import { OPEN_STATUSES, wageText } from '@/lib/jobs';
 import { POSITIONS } from '@/lib/prescreen';
 import PostingForm from './PostingForm';
+import { JOB_TEMPLATES, templateFor, gridRange } from '@/lib/jobTemplates';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Jobs & applications · Evergreen' };
@@ -21,6 +22,10 @@ export default async function HrJobs({ searchParams }) {
     supabase.from('job_applications').select('id, posting_id, status, first_name, last_name, submitted_at, flags').order('submitted_at', { ascending: false }),
     supabase.rpc('pay_positions'),
   ]);
+  const tpl = templateFor(sp.template);
+  const { data: grid } = tpl?.grid ? await supabase.from('wage_grid').select('effective_date, grid_level, hourly_rate') : { data: null };
+  const range = tpl ? gridRange(grid, tpl.grid) : null;
+  const start = tpl ? { ...tpl, key: undefined, label: undefined, grid: undefined, wage_min: range?.min ?? null, wage_max: range?.max ?? null, wage_unit: 'hour' } : {};
   const { data: ac } = await supabase.rpc('job_alert_count');
   const alertsOn = ac?.[0]?.confirmed ?? 0;
   const positions = (pos ?? []).length ? pos.map((x) => (typeof x === 'string' ? x : x.position ?? x.pay_positions)).filter(Boolean) : POSITIONS;
@@ -65,11 +70,21 @@ export default async function HrJobs({ searchParams }) {
       </table>
 
       {edit && (
-        <details className="card" id="new" open={(postings ?? []).length === 0 || undefined}>
-          <summary><strong>+ New job posting</strong></summary>
-          <p className="muted small">It starts as a draft. A Job ID is made automatically from today’s date (for example ECC-JOB-261202-01: year, month, day, then the number for that day). Publish it when it’s ready.</p>
-          <PostingForm positions={positions} />
+        <>
+        <div className="card" id="templates">
+          <h2 style={{ marginTop: 0 }}>📄 Standard job postings</h2>
+          <p className="small">Pick a position. The form below fills in with the job summary, duties, requirements, hours, application questions and the wage from the wage grid. Check the city, region and wage, then press <strong>Create and publish</strong>.</p>
+          <p className="no-print" style={{ display: 'flex', flexWrap: 'wrap', gap: '.4rem' }}>
+            {JOB_TEMPLATES.map((t) => <Link key={t.key} href={`/hr/jobs?template=${t.key}#new`} className={`button ${sp.template === t.key ? '' : 'secondary'}`}>{t.label}</Link>)}
+          </p>
+        </div>
+        <details className="card" id="new" open={(postings ?? []).length === 0 || !!tpl || undefined}>
+          <summary><strong>+ New job posting{tpl ? ` — from the standard posting: ${tpl.label}` : ''}</strong></summary>
+          <p className="muted small">A Job ID is made automatically from today’s date (for example ECC-JOB-261202-01). <strong>Create (draft)</strong> keeps it private so you can check it; <strong>Create and publish</strong> puts it on the Careers page straight away and emails the job alerts for its region.</p>
+          {tpl && !start.wage_min && <p className="message">This position is salaried or its pay isn’t set yet. Enter the wage range before publishing (B.C. pay transparency rules require it).</p>}
+          <PostingForm key={sp.template ?? 'blank'} p={start} positions={positions} />
         </details>
+        </>
       )}
     </main>
   );

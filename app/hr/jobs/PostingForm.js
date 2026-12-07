@@ -49,7 +49,10 @@ export default function PostingForm({ p = {}, positions = [], disabled = false }
         <label>What you’ll do (one point per line)<textarea name="duties" rows={4} maxLength={4000} defaultValue={p.duties ?? ''} /></label>
         <label>What you need (one point per line)<textarea name="requirements" rows={4} maxLength={4000} defaultValue={p.requirements ?? ''} /></label>
         <label className="check"><input type="checkbox" name="drives" defaultChecked={!!p.drives} /> This job drives the people in care (asks about a B.C. driver’s licence)</label>
-        <p><button>{p.id ? 'Save posting' : 'Create posting (draft)'}</button></p>
+        <p>{p.id ? <button>Save posting</button> : <>
+          <button name="publish" value="1">Create and publish</button>{' '}
+          <button name="publish" value="0" className="secondary">Create (draft)</button></>}
+        </p>
       </fieldset>
     </form>
   );

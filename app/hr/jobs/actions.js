@@ -44,6 +44,18 @@ export async function savePosting(fd) {
     ? await supabase.from('job_postings').update(row).eq('id', id).select('id').single()
     : await supabase.from('job_postings').insert({ ...row, created_by: user.id }).select('id').single();
   if (error) back('error=' + encodeURIComponent(error.message.includes('wage_to_open') ? 'An open posting needs a wage range (B.C. pay transparency).' : error.message));
+  // Create and publish (standard postings, Dec 7 2026): open it now and send the job alerts.
+  if (!id && fd.get('publish') === '1') {
+    const { error: pubErr } = await supabase.from('job_postings').update({ status: 'Open', published_by: user.id, published_at: new Date().toISOString() }).eq('id', data.id);
+    if (pubErr) {
+      revalidatePath('/hr/jobs');
+      redirect(`/hr/jobs/${data.id}?error=${encodeURIComponent(pubErr.message.includes('wage_to_open') ? 'Saved as a draft. Add the wage range, then publish (B.C. pay transparency rules require it).' : 'Saved as a draft. Could not publish: ' + pubErr.message)}`);
+    }
+    let alerts = '';
+    try { const r = await sendJobAlerts(data.id); if (r.matched) alerts = ` Job alert sent to ${r.matched} subscriber${r.matched === 1 ? '' : 's'}.`; } catch {}
+    revalidatePath('/hr/jobs'); revalidatePath('/jobs');
+    redirect(`/hr/jobs/${data.id}?ok=${encodeURIComponent('Published. It is now on the Careers page.' + alerts)}`);
+  }
   revalidatePath('/hr/jobs'); revalidatePath('/jobs');
   redirect(`/hr/jobs/${data.id}?ok=${encodeURIComponent(id ? 'Posting saved.' : 'Posting created as a draft. Check it, then publish it.')}`);
 }
