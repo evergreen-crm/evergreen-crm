@@ -12,7 +12,7 @@ export default function ShiftPattern({ team, kind, compact = false, title = true
     <div style={{ marginBottom: 12 }}>
       {title && <p style={{ margin: '0 0 4px' }}><strong>{p.time ? p.label : `${t.label} · ${p.label}`}</strong> <span className="small muted">({t.time})</span></p>}
       <div style={{ overflowX: 'auto' }}>
-        <table style={{ borderCollapse: 'collapse', width: '100%', maxWidth: 520 }}>
+        <table className="matrix" style={{ borderCollapse: 'collapse', width: '100%', maxWidth: 520, display: 'table' }}>
           <thead><tr><th style={cell}></th>{DAYS.map((d) => <th key={d} style={{ ...cell, background: d === 'Sat' || d === 'Sun' ? 'rgba(0,0,0,0.04)' : undefined }}>{d}</th>)}</tr></thead>
           <tbody>{p.grid.map((w, i) => (
             <tr key={i}><th style={cell}>Week {i + 1}</th>{w.map((on, j) => (
