@@ -17,7 +17,7 @@ alter table time_entries add column if not exists ot_at timestamptz;
 -- Guard: no self-approval; overtime decisions only by Program Manager+ / admin.
 create or replace function time_entries_approval_guard() returns trigger
 language plpgsql security definer set search_path = public as $$
-declare boss boolean := app_role() = 'admin' or (coalesce(app_level(), 0) >= 3 and app_group() is null);
+declare boss boolean := coalesce(app_role() = 'admin' or (coalesce(app_level(), 0) >= 3 and app_group() is null), false);
 begin
   if auth.uid() is null then return new; end if;               -- server jobs / SQL editor
   if new.approved_at is not null and old.approved_at is null then
@@ -70,7 +70,7 @@ create trigger audit_leader_swaps after insert or update or delete on leader_swa
 create or replace function leader_cover(p_shift uuid, p_profile uuid default null, p_office date default null) returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare me profiles; who profiles; s shifts; hrs numeric; wk0 date; n int; od date; why text; d date; hname text;
-  boss boolean := app_role() = 'admin' or (coalesce(app_level(), 0) >= 3 and app_group() is null);
+  boss boolean := coalesce(app_role() = 'admin' or (coalesce(app_level(), 0) >= 3 and app_group() is null), false);
 begin
   select * into me from profiles where id = auth.uid() and active;
   if me.id is null then raise exception 'Please sign in again.'; end if;
@@ -83,7 +83,7 @@ begin
   if s.id is null or s.shift_date < current_date then raise exception 'That shift is no longer available.'; end if;
   if s.profile_id is not null and not coalesce(s.offered, false) then raise exception 'Someone already has this shift.'; end if;
   if who.id <> me.id and not boss then raise exception 'Only a Program Manager or above can put someone else on a swap.'; end if;
-  if not boss and not (coalesce(app_level(), 0) = 2 and app_group() is null and s.home_id = app_home()) then
+  if not boss and not coalesce(coalesce(app_level(), 0) = 2 and app_group() is null and s.home_id = app_home(), false) then
     raise exception 'You can cover shifts in your own house. A Program Manager can cover any house.';
   end if;
 
@@ -148,7 +148,7 @@ declare w leader_swaps;
 begin
   select * into w from leader_swaps where id = p_id for update;
   if w.id is null or w.status <> 'Planned' then raise exception 'That swap is no longer planned.'; end if;
-  if not (w.profile_id = auth.uid() or app_role() = 'admin' or (coalesce(app_level(), 0) >= 3 and app_group() is null)) then
+  if not coalesce(w.profile_id = auth.uid() or app_role() = 'admin' or (coalesce(app_level(), 0) >= 3 and app_group() is null), false) then
     raise exception 'Only the person covering or a Program Manager can cancel this swap.';
   end if;
   if w.shift_date < current_date then raise exception 'That shift has passed.'; end if;
@@ -166,7 +166,7 @@ create or replace function hours_for_overtime(p_people uuid[], p_from timestampt
 returns table (id uuid, profile_id uuid, clock_in timestamptz, clock_out timestamptz, break_minutes int)
 language plpgsql stable security definer set search_path = public as $$
 begin
-  if not (app_role() in ('admin', 'manager') or (coalesce(app_level(), 0) = 2 and app_group() is null) or app_group() = 'payroll') then
+  if not coalesce(app_role() in ('admin', 'manager') or (coalesce(app_level(), 0) = 2 and app_group() is null) or coalesce(app_group(), '') = 'payroll', false) then
     raise exception 'Not allowed.';
   end if;
   return query select t.id, t.profile_id, t.clock_in, t.clock_out, t.break_minutes::int from time_entries t
