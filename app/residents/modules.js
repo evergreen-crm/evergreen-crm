@@ -10,6 +10,7 @@ const text = (formData, key) => {
   return typeof v === 'string' && v.trim() !== '' ? v.trim() : null;
 };
 const refresh = (id) => revalidatePath(`/residents/${id}`);
+const num = (formData, key) => { const v = text(formData, key); const n = v == null ? null : Number(v); return Number.isFinite(n) && n >= 0 ? n : null; };
 
 // ---------- Medications ----------
 export async function addMedication(formData) {
@@ -32,6 +33,10 @@ export async function addMedication(formData) {
     instructions: text(formData, 'instructions'),
     prescriber: text(formData, 'prescriber'),
     start_date: text(formData, 'start_date'),
+    controlled: formData.get('controlled') === 'on',
+    supply_count: num(formData, 'supply_count'),
+    refill_at: num(formData, 'refill_at'),
+    pharmacy: text(formData, 'pharmacy'),
     created_by: user.id,
   });
   if (error) await fail('Could not add medication: ' + error.message);
@@ -68,6 +73,50 @@ export async function recordDose(formData) {
     if (error.code === '23505') await fail('This dose has already been signed for.');
     await fail('Could not save: ' + error.message);
   }
+  refresh(residentId);
+}
+
+// ---------- Medication safety (supabase/med-safety.sql) ----------
+// Count a controlled medication with a witness. A wrong count starts a Medication error incident.
+export async function countMedication(formData) {
+  const { supabase } = await requireUser(['admin', 'manager', 'staff']);
+  const residentId = text(formData, 'resident_id');
+  const counted = num(formData, 'counted');
+  if (counted == null) await fail('Enter the number you counted.');
+  const { error } = await supabase.rpc('record_med_count', { p_med: text(formData, 'medication_id'), p_counted: counted, p_witness: text(formData, 'witness'), p_note: text(formData, 'note') });
+  if (error) await fail(error.message);
+  refresh(residentId);
+}
+
+// A pharmacy refill arrived.
+export async function refillMedication(formData) {
+  const { supabase } = await requireUser(['admin', 'manager', 'staff']);
+  const residentId = text(formData, 'resident_id');
+  const qty = num(formData, 'qty');
+  if (!qty) await fail('Enter how many doses arrived.');
+  const { error } = await supabase.rpc('record_med_refill', { p_med: text(formData, 'medication_id'), p_qty: qty, p_note: text(formData, 'note') });
+  if (error) await fail(error.message);
+  refresh(residentId);
+}
+
+// PRN follow-up: did it work?
+export async function prnFollowUp(formData) {
+  const { supabase } = await requireUser(['admin', 'manager', 'staff']);
+  const residentId = text(formData, 'resident_id');
+  const effect = [text(formData, 'result'), text(formData, 'effect')].filter(Boolean).join(' — ');
+  const { error } = await supabase.rpc('record_prn_effect', { p_admin: text(formData, 'id'), p_effect: effect });
+  if (error) await fail(error.message);
+  refresh(residentId);
+}
+
+// Supply settings for a medication (manager).
+export async function setMedSupply(formData) {
+  const { supabase } = await requireUser(['admin', 'manager']);
+  const residentId = text(formData, 'resident_id');
+  const { error } = await supabase.from('medications').update({
+    controlled: formData.get('controlled') === 'on', refill_at: num(formData, 'refill_at'), pharmacy: text(formData, 'pharmacy'),
+  }).eq('id', text(formData, 'id'));
+  if (error) await fail('Could not save: ' + error.message);
   refresh(residentId);
 }
 

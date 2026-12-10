@@ -257,7 +257,7 @@ export default async function ResidentPage({ params, searchParams }) {
       {isStaff && (tab === 'mar' || tab === 'all') && (
         <>
           {tab === 'all' && <h2 className="page-break">Medications (<Abbr t="MAR" />)</h2>}
-          <Mar supabase={supabase} resident={resident} canEdit={canEdit} date={sp.mdate} />
+          <Mar supabase={supabase} resident={resident} canEdit={canEdit} date={sp.mdate} userId={user.id} />
         </>
       )}
 
