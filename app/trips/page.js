@@ -47,6 +47,7 @@ export default async function Trips({ searchParams }) {
   return (
     <main>
       <h1>🚗 Trips and mileage</h1>
+      <p className="small no-print" style={{ marginTop: 0 }}><a href="/downloads">⬇ Excel download of trips and mileage</a></p>
       <p className="muted">Log every work trip the same day. In a company vehicle, write the odometer at the start and end. In your own car, the trip is a mileage claim at {rates ? `${cents(rates.rate_first)}¢/km for the first ${Number(rates.tier_km).toLocaleString('en-CA')} km in the year, then ${cents(rates.rate_after)}¢` : 'the CRA rate'} — it is paid with your pay. No full names in the purpose: initials only. See <Link href="/vehicles">Vehicles</Link> for the pre-trip check.</p>
       {sp.logged === 'trip' && <p className="message ok">Trip logged.</p>}
       {sp.logged === 'claim' && <p className="message ok">Mileage claim sent to your house leaders for approval.</p>}

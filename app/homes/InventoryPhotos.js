@@ -3,6 +3,7 @@
 // The file goes to the private inventory-photos bucket, then its record is saved on the item.
 import { useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
+import { compressImage } from '@/lib/compressImage';
 import { addInventoryPhotoRecord } from '@/app/homes/inventory-actions';
 
 export default function InventoryPhotos({ itemId, homeId, photos = [], canAdd }) {
@@ -10,9 +11,10 @@ export default function InventoryPhotos({ itemId, homeId, photos = [], canAdd })
   const [msg, setMsg] = useState('');
 
   async function onFile(e) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (!file.type.startsWith('image/')) { setMsg('Please choose a picture file.'); return; }
+    const picked = e.target.files?.[0];
+    if (!picked) return;
+    if (!picked.type.startsWith('image/')) { setMsg('Please choose a picture file.'); return; }
+    const file = (await compressImage(picked, { maxSide: 1600 })).file; // a 4 MB phone photo becomes ~250 KB
     setBusy(true); setMsg('Uploading…');
     try {
       const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';

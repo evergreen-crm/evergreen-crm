@@ -36,6 +36,7 @@ export default async function SchoolToday({ searchParams }) {
     <main>
       <p className="small no-print"><Link href="/">← Home</Link></p>
       <h1>🎒 School today</h1>
+      <p className="small no-print" style={{ marginTop: 0 }}><a href="/downloads">⬇ Excel download of attendance</a></p>
       {sp.ok && <p className="ok">{sp.ok}</p>}
       {sp.error && <p className="error">{sp.error}</p>}
       <form className="row no-print" style={{ gap: 8, alignItems: 'flex-end' }}>

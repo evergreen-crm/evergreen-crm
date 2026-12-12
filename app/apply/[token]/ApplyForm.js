@@ -2,6 +2,7 @@
 // The 12-section online application (plan B5). Saves as a draft; sign and send at the end.
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { compressImage } from '@/lib/compressImage';
 import { saveAnswers, submitApplication, removeFile } from '@/app/apply/actions';
 import { SECTIONS, prequalQuestions, EDUCATION_LEVELS, highestEducation, CERT_PICKS, LANG_LEVELS, HEARD, missingFor, missingBySection, WORK_STATUS, needsPermit } from '@/lib/jobs';
 import ShiftPattern from '@/app/components/ShiftPattern';
@@ -45,7 +46,8 @@ export default function ApplyForm({ token, posting, initial, files: initialFiles
   async function upload(kind, file) {
     if (!file) return;
     setBusy(true); setMsg(null);
-    const fd = new FormData(); fd.append('token', token); fd.append('kind', kind); fd.append('file', file);
+    const small = await compressImage(file); // phone photos of certificates / ID become ~300–600 KB
+    const fd = new FormData(); fd.append('token', token); fd.append('kind', kind); fd.append('file', small.file);
     try {
       const res = await fetch('/apply/upload', { method: 'POST', body: fd });
       const r = await res.json();

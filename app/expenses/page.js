@@ -62,6 +62,7 @@ export default async function Expenses({ searchParams }) {
   return (
     <main>
       <h1>🧾 House expenses</h1>
+      <p className="small no-print" style={{ marginTop: 0 }}><a href="/downloads">⬇ Excel download of expenses</a></p>
       {sp.sent && <p className="message ok">Sent — the Program Coordinator or Manager was told. You’ll get a message when it’s approved.</p>}
 
       <section className="card">
