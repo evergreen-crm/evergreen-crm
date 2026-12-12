@@ -12,18 +12,33 @@ export async function createCase(fd) {
   const { supabase } = await requireUser(['admin', 'manager']);
   const { data, error } = await supabase.from('intake_cases').insert({
     person_name: text(fd, 'person_name'), stream: text(fd, 'stream'), home_id: text(fd, 'home_id'),
-    referral_date: text(fd, 'referral_date'), notes: text(fd, 'notes'),
+    referral_date: text(fd, 'referral_date'), notes: text(fd, 'notes'), ...details(fd),
   }).select('id').single();
   if (error) redirect(`/intake?error=${encodeURIComponent(error.message)}`);
   redirect(`/intake/${data.id}`);
 }
 
+// Referral details (supabase/referrals.sql).
+const PRIORITIES = ['Urgent', 'High', 'Normal'];
+function details(fd) {
+  const age = Number(text(fd, 'age'));
+  const d = (k) => (/^\d{4}-\d{2}-\d{2}$/.test(text(fd, k) ?? '') ? text(fd, k) : null);
+  const out = {};
+  for (const k of ['referred_by', 'referrer_contact', 'gender', 'needs', 'risks']) if (fd.has(k)) out[k] = text(fd, k);
+  if (fd.has('age')) out.age = Number.isInteger(age) && age > 0 ? age : null;
+  if (fd.has('requested_start')) out.requested_start = d('requested_start');
+  if (fd.has('priority')) out.priority = PRIORITIES.includes(text(fd, 'priority')) ? text(fd, 'priority') : 'Normal';
+  return out;
+}
+
 export async function updateCase(fd) {
   const { supabase } = await requireUser(['admin', 'manager']);
   const id = text(fd, 'id');
-  const { error } = await supabase.from('intake_cases').update({
-    status: text(fd, 'status'), home_id: text(fd, 'home_id'), notes: text(fd, 'notes'),
-  }).eq('id', id);
+  const patch = { ...details(fd) };
+  for (const k of ['status', 'home_id', 'notes', 'decision_reason']) if (fd.has(k)) patch[k] = text(fd, k);
+  if (fd.has('planned_admission')) patch.planned_admission = /^\d{4}-\d{2}-\d{2}$/.test(text(fd, 'planned_admission') ?? '') ? text(fd, 'planned_admission') : null;
+  if (patch.status === 'Accepted' && !patch.home_id) redirect(`/intake/${id}?error=${encodeURIComponent('Choose the house before accepting (that holds the bed).')}`);
+  const { error } = await supabase.from('intake_cases').update(patch).eq('id', id);
   if (error) redirect(`/intake/${id}?error=${encodeURIComponent(error.message)}`);
   revalidatePath(`/intake/${id}`); revalidatePath('/intake');
   redirect(`/intake/${id}?ok=${encodeURIComponent('Saved.')}`);

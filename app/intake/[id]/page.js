@@ -51,9 +51,9 @@ export default async function IntakeCase({ params, searchParams }) {
       <p className="small"><Link href="/intake">← All intakes</Link></p>
       <div className="title-row">
         <h1><ProgramBadge program={c.stream} /> {c.person_name}</h1>
-        <span className="badge">{c.status}</span>
+        <span className="badge">{c.status === 'Accepted' ? 'Accepted — bed held' : c.status}</span>
       </div>
-      <p className="muted">Referred {fmtDate(c.referral_date)}{c.homes?.name && ` · ${c.homes.name}`} · {done} of {live.length} forms signed</p>
+      <p className="muted">Referred {fmtDate(c.referral_date)}{c.referred_by ? ` by ${c.referred_by}` : ''}{c.homes?.name && ` · ${c.homes.name}`} · {done} of {live.length} forms signed{c.priority && c.priority !== 'Normal' ? ` · ${c.priority}` : ''}{c.planned_admission ? ` · planned admission ${fmtDate(c.planned_admission)}` : ''}</p>
       {sp.ok && <p className="message ok">{sp.ok}</p>}
       {sp.error && <p className="message">{plainError(sp.error)}</p>}
 
@@ -140,16 +140,35 @@ export default async function IntakeCase({ params, searchParams }) {
           <input type="hidden" name="form" value="admission_decision" />
           <button className="secondary">📝 Fill and sign the Admission Decision Record</button>
         </form>
-        <form action={updateCase} className="row" style={{ marginTop: 12 }}>
+        <form action={updateCase} className="stack" style={{ marginTop: 12 }}>
           <input type="hidden" name="id" value={id} />
-          <label>Intake status
-            <select name="status" defaultValue={c.status}>{['Open', 'Accepted', 'Declined', 'Closed'].map((s) => <option key={s}>{s}</option>)}</select>
-          </label>
-          <label>House
-            <select name="home_id" defaultValue={c.home_id ?? ''}><option value="">—</option>{homes?.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}</select>
-          </label>
+          <h3 style={{ margin: 0 }}>Decision</h3>
+          <div className="row">
+            <label>Stage
+              <select name="status" defaultValue={c.status}>{[['Open', 'New'], ['Reviewing', 'Reviewing'], ['Waitlist', 'Waitlist'], ['Accepted', 'Accepted — hold a bed'], ['Declined', 'Declined'], ['Withdrawn', 'Withdrawn by the referrer'], ['Closed', 'Closed (admitted or finished)']].map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+            </label>
+            <label>House
+              <select name="home_id" defaultValue={c.home_id ?? ''}><option value="">—</option>{homes?.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}</select>
+            </label>
+            <label>Planned admission<input type="date" name="planned_admission" defaultValue={c.planned_admission ?? ''} /></label>
+            <label>Priority<select name="priority" defaultValue={c.priority ?? 'Normal'}><option>Urgent</option><option>High</option><option>Normal</option></select></label>
+          </div>
+          <label>Reason for the decision (needed for Declined, Waitlist, Withdrawn)<textarea name="decision_reason" rows={2} defaultValue={c.decision_reason ?? ''} placeholder="e.g. needs match the house; no bed until March; needs exceed what we can safely provide" /></label>
+          <details><summary className="small">Referral details</summary>
+            <div className="row">
+              <label>Referred by<input name="referred_by" defaultValue={c.referred_by ?? ''} /></label>
+              <label>Their phone / email<input name="referrer_contact" defaultValue={c.referrer_contact ?? ''} /></label>
+              <label>Age<input type="number" name="age" min="0" max="110" defaultValue={c.age ?? ''} style={{ width: 80 }} /></label>
+              <label>Gender<input name="gender" defaultValue={c.gender ?? ''} style={{ width: 120 }} /></label>
+              <label>Wanted from<input type="date" name="requested_start" defaultValue={c.requested_start ?? ''} /></label>
+            </div>
+            <label>Needs<textarea name="needs" rows={2} defaultValue={c.needs ?? ''} /></label>
+            <label>Risks and safety<textarea name="risks" rows={2} defaultValue={c.risks ?? ''} /></label>
+          </details>
           <label>Notes<input name="notes" defaultValue={c.notes ?? ''} /></label>
           <button className="secondary">Save</button>
+          {c.decided_at && <p className="muted small">Last decision: {c.status} · {fmtDateTime(c.decided_at)}{c.decision_reason ? ` — ${c.decision_reason}` : ''}</p>}
+          <p className="muted small">Accepting with a house holds a bed on the bed board and tells the house’s coordinator and manager.</p>
         </form>
       </section>
     </main>
