@@ -34,7 +34,7 @@ function ContractForm({ c, homes, funders }) {
         <label>Payment terms (days)<input type="number" name="payment_days" min="0" max="180" defaultValue={c?.payment_days ?? 30} /></label>
       </div>
       <div className="row">
-        <label>Start<input type="date" name="start_date" defaultValue={c?.start_date ?? ''} /></label>
+        <label>Start<input type="date" name="start_date" defaultValue={c?.start_date ?? ''} required /></label>
         <label>End<input type="date" name="end_date" defaultValue={c?.end_date ?? ''} /></label>
         <label>Start renewal by<input type="date" name="renewal_date" defaultValue={c?.renewal_date ?? ''} /></label>
       </div>

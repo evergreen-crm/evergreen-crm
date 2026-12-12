@@ -28,6 +28,7 @@ export async function saveContract(fd) {
     start_date: date(fd, 'start_date'), end_date: date(fd, 'end_date'), renewal_date: date(fd, 'renewal_date'), notes: text(fd, 'notes'),
   };
   if (!row.funder_code || !row.home_id || !row.rate) await fail('Choose the funder and the house, and enter the rate.');
+  if (!row.start_date) await fail('Enter the contract start date.');
   const id = text(fd, 'id');
   const { error } = id ? await supabase.from('contracts').update(row).eq('id', id) : await supabase.from('contracts').insert({ ...row, created_by: user.id });
   if (error) await fail('Could not save the contract: ' + error.message);
