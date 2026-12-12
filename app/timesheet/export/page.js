@@ -206,6 +206,20 @@ export default async function PayrollExport({ searchParams }) {
         })()}
       </section>
 
+      {(() => {
+        const mil = (data.mileage ?? []).filter((m) => (!house || m.homes.includes(house)) && (!f.person || m.profile_id === f.person));
+        if (!mil.length) return null;
+        const tot = mil.reduce((a, m) => a + m.amount, 0);
+        return (
+          <section className="card" id="mileage">
+            <h2 style={{ marginTop: 0 }}>🚗 Mileage to pay in these dates — {money(tot)}</h2>
+            <table className="wide small"><thead><tr><th>Staff</th><th>Trips</th><th>km</th><th>Allowance</th><th>Status</th></tr></thead>
+              <tbody>{mil.map((m) => <tr key={m.profile_id}><td>{m.full_name}</td><td>{m.trips}</td><td>{m.km.toFixed(1)}</td><td>{money(m.amount)}</td><td>{m.unpaid > 0 ? <span className="badge warn">{money(m.unpaid)} to pay</span> : <span className="badge">Paid</span>}</td></tr>)}</tbody></table>
+            <p className="muted small">Approved own-car mileage at the CRA rate — a non-taxable allowance, added to pay (also in the Summary file). After payroll, finance marks it paid on <Link href="/trips">Trips and mileage</Link>.</p>
+          </section>
+        );
+      })()}
+
       <section className="card no-print">
         <h2 style={{ marginTop: 0 }}>Files — {scope}, {fmtDate(period.start)} to {fmtDate(period.end)}</h2>
         <p style={{ display: 'flex', flexWrap: 'wrap', gap: '.5rem' }}>
