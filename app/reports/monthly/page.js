@@ -14,7 +14,7 @@ export default async function MonthlyReports({ searchParams }) {
   const today = todayISO();
   const m = readMonth(sp.m, today);
   const [{ data: people }, { data: reps }] = await Promise.all([
-    supabase.from('residents').select('id, first_name, last_name, preferred_name, admission_date, discharge_date, program, funder, case_worker_name, homes(name)').order('first_name'),
+    supabase.from('residents').select('id, first_name, last_name, preferred_name, admission_date, discharge_date, program, funder, case_worker_name, homes(name, program)').order('first_name'),
     supabase.from('monthly_reports').select('resident_id, status, signed_at, sent_on, sent_to, signer:signed_by(full_name)').eq('month', monthStart(m)),
   ]);
   const list = (people ?? []).filter((r) => inCareIn(r, m)).map((r) => ({ ...r, rep: (reps ?? []).find((x) => x.resident_id === r.id) }))
@@ -47,7 +47,7 @@ export default async function MonthlyReports({ searchParams }) {
               return (
                 <tr key={r.id}>
                   <td><Link href={`/residents/${r.id}/report?m=${m}`}>{r.preferred_name || r.first_name} {r.last_name}</Link></td>
-                  <td>{r.homes?.name ?? '—'}</td><td>{r.program || r.funder || '—'}</td>
+                  <td>{r.homes?.name ?? '—'}</td><td>{r.program || r.homes?.program || r.funder || '—'}</td>
                   <td><span className={`badge ${st === 'Sent' || st === 'Signed' ? '' : late ? 'bad' : 'warn'}`}>{st}</span></td>
                   <td>{r.rep?.signed_at ? `${r.rep.signer?.full_name ?? '—'}, ${fmtDate(bcDate(r.rep.signed_at))}` : '—'}{r.rep?.sent_on ? ` · sent to ${r.rep.sent_to} ${fmtDate(r.rep.sent_on)}` : ''}</td>
                 </tr>);
