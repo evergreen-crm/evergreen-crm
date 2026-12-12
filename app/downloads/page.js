@@ -24,6 +24,7 @@ export default async function Downloads() {
             <label>To<input type="date" name="to" defaultValue={today} max={addDaysISO(today, 0)} required /></label>
             <label>House<select name="house" defaultValue=""><option value="">All houses I can see</option>{(homes ?? []).map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}</select></label>
             <button className="small">⬇ Download Excel</button>
+            <button className="small secondary" name="preview" value="1">👁 Preview</button>
           </form>
         </section>
       ))}
