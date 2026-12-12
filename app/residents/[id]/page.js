@@ -346,6 +346,7 @@ export default async function ResidentPage({ params, searchParams }) {
       {tab === 'all' && (
         <p className="no-print"><PrintButton label="Print full file" /></p>
       )}
+      {isStaff && <p className="no-print small"><Link href={`/residents/${id}/report`}>📄 Monthly funder report</Link></p>}
     </main>
   );
 }
