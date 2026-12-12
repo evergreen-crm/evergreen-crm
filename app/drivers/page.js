@@ -1,7 +1,7 @@
 // 🪪 Driver records: HR checks each driver's licence, driving abstract (every 12 months) and, for own-car use,
 // business-use insurance. Nobody can log a work trip or a vehicle check without a current record.
 import { requireUser } from '@/lib/auth';
-import { fmtDate, todayISO, addDaysISO } from '@/lib/options';
+import { fmtDate, todayISO, addDaysISO, bcDate } from '@/lib/options';
 import { canDrivers, canFleet } from '@/lib/fleet';
 import { saveDriver } from './actions';
 
@@ -73,7 +73,7 @@ export default async function Drivers({ searchParams }) {
           <ul className="list">{list.map((r) => (
             <li key={r.profile_id} style={{ display: 'block' }}>
               <p style={{ margin: 0 }}><strong>{r.who?.full_name ?? '—'}</strong> {issues(r).length ? issues(r).map(([c, t]) => <span key={t} className={`badge ${c}`} style={{ marginLeft: 4 }}>{t}</span>) : <span className="badge">✓ Cleared</span>}</p>
-              <p className="small muted" style={{ margin: '2px 0' }}>Class {r.licence_class ?? '—'} to {fmtDate(r.licence_expiry)} · abstract {fmtDate(r.abstract_date)} · {[r.may_drive_company && 'company vehicles', r.may_use_own_car && `own car (insured to ${fmtDate(r.own_insurance_expiry)})`].filter(Boolean).join(' + ') || 'not approved to drive'} · checked by {r.by?.full_name ?? '—'} {fmtDate(r.verified_at?.slice(0, 10))}</p>
+              <p className="small muted" style={{ margin: '2px 0' }}>Class {r.licence_class ?? '—'} to {fmtDate(r.licence_expiry)} · abstract {fmtDate(r.abstract_date)} · {[r.may_drive_company && 'company vehicles', r.may_use_own_car && `own car (insured to ${fmtDate(r.own_insurance_expiry)})`].filter(Boolean).join(' + ') || 'not approved to drive'} · checked by {r.by?.full_name ?? '—'} {fmtDate(bcDate(r.verified_at))}</p>
               {r.notes && <p className="small" style={{ margin: '2px 0' }}>{r.notes}</p>}
               {edit && <details><summary className="small">Update</summary><Form r={r} /></details>}
             </li>))}</ul>
