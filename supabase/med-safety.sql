@@ -153,6 +153,15 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke execute on function on_shift_now(uuid) from public, anon, authenticated;
 
+-- Sample / practice / test residents and houses don't send medication alerts (they have pretend MAR times).
+create or replace function med_is_practice(p_resident uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from residents r left join homes h on h.id = r.home_id where r.id = p_resident
+    and (r.first_name ~* '^(test|practice|sample)\M' or r.last_name ~* '^(test|practice|sample)\M'
+         or coalesce(h.name, '') ~* '^(practice|test)\M'));
+$$;
+revoke execute on function med_is_practice(uuid) from public, anon, authenticated;
+
 -- Every 10 minutes: overdue doses, PRN follow-ups, low supply, controlled counts overdue.
 create or replace function med_safety_tick() returns void
 language plpgsql security definer set search_path = public as $$
@@ -170,6 +179,7 @@ begin
        and t.tm ~ '^\d\d:\d\d$' and t.tm::time + interval '60 minutes' <= nowt and t.tm::time >= nowt - interval '6 hours'
        and not exists (select 1 from med_administrations a where a.medication_id = m.id and a.admin_date = today and a.scheduled_time = t.tm)
        and not exists (select 1 from resident_away w where w.resident_id = r.id and w.cancelled_at is null and today between w.away_from and coalesce(w.back_on, today))
+       and not med_is_practice(r.id)
   loop
     for who in select x from on_shift_now(d.home_id) x union select l from house_leaders(d.home_id) l loop
       perform notify_now(who, '💊 Dose not signed: ' || d.rname || ' · ' || d.name,
@@ -183,6 +193,7 @@ begin
     select a.id, a.given_by, a.resident_id, m.name from med_administrations a join medications m on m.id = a.medication_id
      where m.is_prn and a.status = 'Given' and a.prn_effect is null and a.given_by is not null
        and a.given_at between now() - interval '12 hours' and now() - interval '45 minutes'
+       and not med_is_practice(a.resident_id)
   loop
     perform notify(d.given_by, '💊 PRN follow-up: did ' || d.name || ' work?',
       'Record the effect of the PRN you gave (for example "calmer after 30 min", "no change").',
@@ -194,6 +205,7 @@ begin
     select m.id mid, m.name, m.supply_count, r.id rid, r.home_id, coalesce(r.preferred_name, r.first_name) || ' ' || left(coalesce(r.last_name, ''), 1) || '.' rname
       from medications m join residents r on r.id = m.resident_id
      where m.active and r.status = 'active' and m.supply_count is not null and m.refill_at is not null and m.supply_count <= m.refill_at
+       and not med_is_practice(r.id)
   loop
     for who in select l from house_leaders(d.home_id) l loop
       perform notify(who, '💊 Refill needed: ' || d.rname || ' · ' || d.name,
@@ -208,6 +220,7 @@ begin
            (select max(c.created_at) from med_counts c where c.medication_id = m.id and c.kind = 'Count') last_count
       from medications m join residents r on r.id = m.resident_id
      where m.active and m.controlled and r.status = 'active' and r.discharge_date is null
+       and not med_is_practice(r.id)
   loop
     if d.last_count is null or d.last_count < now() - interval '9 hours' then
       for who in select x from on_shift_now(d.home_id) x union select l from house_leaders(d.home_id) l loop
