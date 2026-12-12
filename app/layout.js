@@ -9,6 +9,7 @@ import PwaRegister from '@/app/components/PwaRegister';
 import DatePickerOpener from '@/app/components/DatePickerOpener';
 import IdleLogout from '@/app/components/IdleLogout';
 import OfflineQueue from '@/app/components/OfflineQueue';
+import { mfaRequired, MFA_DEADLINE } from '@/lib/mfa';
 import PhoneHelpers from '@/app/components/PhoneHelpers';
 import { Suspense } from 'react';
 import { after } from 'next/server';
@@ -33,7 +34,8 @@ export const metadata = {
 export const viewport = { themeColor: '#0b5a34', width: 'device-width', initialScale: 1, viewportFit: 'cover' };
 
 export default async function RootLayout({ children }) {
-  const { supabase, profile } = await getCurrentUser();
+  const { supabase, profile, mfa } = await getCurrentUser();
+  const needMfa = profile && mfaRequired(profile) && mfa?.next !== 'aal2';
   let onb = null, unread = 0, toSign = 0;
   if (profile) {
     const { count } = await supabase.from('notifications').select('id', { count: 'exact', head: true }).eq('profile_id', profile.id).is('read_at', null);
@@ -120,7 +122,9 @@ export default async function RootLayout({ children }) {
           </header>
         )}
         <div className="print-only print-head"><img src="/logo.png" alt="Evergreen Community Care" className="print-logo" /></div>
-        <div className={`page${profile && profile.role !== 'family' ? ' has-tabs' : ''}`}>{profile && profile.role !== 'family' && <OfflineQueue userId={profile.id} />}<Suspense fallback={null}><FlashBanner /></Suspense>{children}</div>
+        <div className={`page${profile && profile.role !== 'family' ? ' has-tabs' : ''}`}>{profile && profile.role !== 'family' && <OfflineQueue userId={profile.id} />}<Suspense fallback={null}><FlashBanner /></Suspense>
+          {needMfa && <p className="message no-print" style={{ margin: '12px auto', maxWidth: 960 }}>🔐 Your job needs <strong>two-step sign-in</strong> (a code from an authenticator app on your phone) from {new Date(MFA_DEADLINE + 'T12:00:00Z').toLocaleDateString('en-CA', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}. <a href="/mfa/setup">Set it up now — 2 minutes →</a></p>}
+          {children}</div>
         {profile && profile.role !== 'family' && <MobileTabs unread={unread} todo={todo} />}
         {profile && profile.role !== 'family' && <AskSide onCall={sosHome?.on_call_phone ?? null} />}
         {profile && profile.role !== 'family' && <EmergencyButton onCall={sosHome?.on_call_phone ?? null} housePhone={sosHome?.phone ?? null} homeName={sosHome?.name ?? null} homeId={sosHome?.id ?? null} />}
