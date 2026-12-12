@@ -13,11 +13,13 @@ export default function RepairForm({ homes, defaultHome }) {
   async function onSubmit(e) {
     const form = e.currentTarget;
     if (form.dataset.ready === '1') return;
-    e.preventDefault(); setErr(null);
     const file = form.photo?.files?.[0];
+    // No photo: let the form send straight away (a second submit inside this one would be dropped by the browser).
+    if (!file) return;
+    e.preventDefault(); setErr(null);
     setBusy(true);
     try {
-      if (file) {
+      {
         let up = file;
         if (/^image\//.test(file.type)) { const r = await compressImage(file); if (r.saved > 0) up = r.file; }
         const path = `${form.home_id.value}/${crypto.randomUUID()}.${(up.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '')}`;
@@ -27,6 +29,8 @@ export default function RepairForm({ homes, defaultHome }) {
       }
       form.dataset.ready = '1';
       form.requestSubmit();
+      form.dataset.ready = '';
+      setBusy(false);
     } catch (x) { setErr(x.message); setBusy(false); }
   }
   return (

@@ -15,10 +15,11 @@ export default function ExpenseForm({ homes, defaultHome, categories, paidWith, 
   async function onSubmit(e) {
     const form = e.currentTarget;
     if (form.dataset.ready === '1') return;            // second pass: receipt uploaded, let the server action run
+    const file = form.receipt?.files?.[0];
+    if (!file && noReceipt) return;                     // nothing to upload: send straight away (a submit inside a submit is dropped)
     e.preventDefault();
     setErr(null);
-    const file = form.receipt?.files?.[0];
-    if (!file && !noReceipt) { setErr('Add a photo of the receipt, or tick "No receipt".'); return; }
+    if (!file) { setErr('Add a photo of the receipt, or tick "No receipt".'); return; }
     setBusy(true);
     try {
       if (file) {
@@ -32,6 +33,8 @@ export default function ExpenseForm({ homes, defaultHome, categories, paidWith, 
       }
       form.dataset.ready = '1';
       form.requestSubmit();
+      form.dataset.ready = '';
+      setBusy(false);
     } catch (x) { setErr(x.message); setBusy(false); }
   }
 
